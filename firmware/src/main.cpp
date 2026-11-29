@@ -9,6 +9,11 @@
 #include <esp_task_wdt.h>
 
 #include "config.h"
+#include "ramp.h"
+
+#ifndef MOTOR_ACCEL_STEP
+#error "MOTOR_ACCEL_STEP missing from config.h; copy it from config.h.example"
+#endif
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -119,10 +124,13 @@ void motorTask(void *pvParameters) {
         }
         timedOut = expired;
 
-        if (l != appliedL || r != appliedR) {
-            applyMotors(l, r);
-            appliedL = l;
-            appliedR = r;
+        // Ramp toward the command (stops too) to limit current spikes and tipping.
+        int16_t nextL = ramp(appliedL, l, MOTOR_ACCEL_STEP);
+        int16_t nextR = ramp(appliedR, r, MOTOR_ACCEL_STEP);
+        if (nextL != appliedL || nextR != appliedR) {
+            applyMotors(nextL, nextR);
+            appliedL = nextL;
+            appliedR = nextR;
         }
         vTaskDelay(pdMS_TO_TICKS(10));
     }

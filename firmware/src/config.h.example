@@ -21,6 +21,10 @@
 #define PIN_IN3   41   // Right motor direction 1
 #define PIN_IN4   42   // Right motor direction 2
 
+// Max PWM change per 10 ms motor tick (0-255 scale). 5 = 0 to full in ~0.5 s;
+// limits start/stall current spikes on the power bank. 0 disables the ramp.
+#define MOTOR_ACCEL_STEP 5
+
 // ----- Camera Pins (OV3660 on FORIOT ESP32-S3-WROOM N16R8) -----
 #define PIN_CAM_PWDN   38   // Power down
 #define PIN_CAM_RESET  -1   // Software reset (not wired)
