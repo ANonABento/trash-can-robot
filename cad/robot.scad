@@ -108,9 +108,9 @@ module d_bore(h) {
 }
 
 module wheel() {
-    hub_r = 9;
     web_t = 4;
-    set_z = min(shaft_in_wheel, wheel_w) / 2;   // middle of the shaft that's actually in the hub
+    set_z = hub_set_z;
+    nut_w = m3_nut_af + m3_nut_fit;
     difference() {
         union() {
             difference() {
@@ -126,7 +126,9 @@ module wheel() {
         }
         translate([0, 0, -1]) d_bore(min(shaft_l, wheel_w) + 1);
         // set screw onto the D flat, with a driver access hole through the rim
-        translate([0, 0, set_z]) rotate([-90, 0, 0]) cylinder(d = m3_tap_d, h = wheel_r + 1);
+        translate([0, 0, set_z]) rotate([-90, 0, 0]) cylinder(d = m3_clear_d, h = wheel_r + 1, $fn = 24);
+        // nut slot: nut drops in from the bed face, flats vertical, threads on the screw axis
+        translate([-nut_w / 2, hub_nut_y0, -1]) cube([nut_w, hub_nut_y1 - hub_nut_y0, set_z + nut_w / 2 + 1]);
         translate([0, hub_r + 1, set_z]) rotate([-90, 0, 0]) cylinder(d = 6, h = wheel_r);
         if (tire_groove > 0)
             translate([0, 0, 2]) difference() {
@@ -634,7 +636,37 @@ module drill_template() {
 
 print_parts = ["motor_bracket", "motor_cradle", "wheel", "caster_mount", "caster_fork",
                "caster_wheel", "caster_bushing", "skid", "l298n_mount",
-               "lm2596_mount", "cam_cradle", "cam_fit_test", "bank_strap", "can_tab", "eye_tab", "eye", "eye_pupil"];
+               "lm2596_mount", "cam_cradle", "cam_fit_test", "bank_strap", "can_tab", "eye_tab", "eye", "eye_pupil", "shaft_fit_test", "gb_fit_test"];
+
+
+// ---------------------------------------------------------------- fit tests
+// Print these first: they check the wheel hub on the real shaft and the bracket
+// holes on the real gearbox before the big parts.
+
+// Hub ring: the wheel's D bore, set screw and nut trap, nothing else.
+fit_hub_h = 2 * hub_set_z;
+module shaft_fit_test() {
+    nut_w = m3_nut_af + m3_nut_fit;
+    difference() {
+        cylinder(r = hub_r, h = fit_hub_h);
+        translate([0, 0, -1]) d_bore(fit_hub_h + 2);
+        translate([0, 0, hub_set_z]) rotate([-90, 0, 0]) cylinder(d = m3_clear_d, h = hub_r + 1, $fn = 24);
+        translate([-nut_w / 2, hub_nut_y0, -1]) cube([nut_w, hub_nut_y1 - hub_nut_y0, hub_set_z + nut_w / 2 + 1]);
+    }
+}
+echo(str("shaft_fit_test: OD ", 2 * hub_r, " x ", fit_hub_h, " mm tall"));
+
+// Gearbox plate: the bracket's boss cutout and 6 slotted M3 holes, 3mm thick.
+gb_fit_t = 3;
+module gb_fit_test() {
+    difference() {
+        cylinder(r = mbr_plate_r, h = gb_fit_t);
+        translate([0, 0, -1]) cylinder(d = gb_boss_d + 1, h = gb_fit_t + 2);
+        for (a = [0:60:359]) rotate([0, 0, a]) translate([0, 0, -1])
+            hull() for (r = gb_pcd_range / 2) translate([r, 0, 0]) cylinder(d = m3_clear_d, h = gb_fit_t + 2, $fn = 24);
+        translate([mbr_plate_r - 1.5, -1, gb_fit_t - 0.6]) cube([2, 2, 1]);   // 12 o'clock mark
+    }
+}
 
 module print_part(p) {
     if (p == "motor_bracket") translate([0, 0, mbr_t]) rotate([0, 90, 0]) motor_bracket();   // plate face down
@@ -654,6 +686,8 @@ module print_part(p) {
     else if (p == "eye_tab") can_tab(1);
     else if (p == "eye") eye();                                           // face down
     else if (p == "eye_pupil") eye_pupil();
+    else if (p == "shaft_fit_test") shaft_fit_test();
+    else if (p == "gb_fit_test") gb_fit_test();
 }
 
 // Every part in print orientation on a 3-wide grid, labelled — for pictures, not printing.

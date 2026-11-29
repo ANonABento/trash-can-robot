@@ -138,6 +138,14 @@ mbr_t        = 4;                                // motor bracket face plate, be
 wheel_gap    = 1;                                // plate to wheel hub
 gearbox_face_x = wheel_cx - wheel_w / 2 - wheel_gap - mbr_t;  // gearbox face (shaft end)
 shaft_in_wheel = shaft_l - mbr_t - wheel_gap;   // how much shaft the wheel hub gets
+// Wheel hub set screw: M3 grub onto the D flat, nut trapped in a slot open to the
+// hub's bed face (z=0, the shaft side). Screw sits mid-way along the engaged shaft.
+hub_set_z    = min(shaft_in_wheel, wheel_w) / 2;
+hub_nut_gap  = 1.5;   // plastic between the D flat and the nut
+hub_nut_y0   = shaft_flat - shaft_d / 2 + fit / 2 + hub_nut_gap;  // nut inner face, from axis
+hub_nut_y1   = hub_nut_y0 + m3_nut_t + 0.4;                       // nut outer face (slot 0.4 loose)
+hub_wall_min = 3;     // plastic outside the nut trap
+hub_r        = max(9, ceil(hub_nut_y1 + hub_wall_min));            // 10 with defaults
 motor_total_l  = gearbox_l + motor_l + motor_tail_l;
 handle_cy    = -(board_r - handle_from_edge - handle_h / 2);
 caster_wr    = caster_wheel_d / 2;

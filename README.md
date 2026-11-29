@@ -31,6 +31,8 @@ MacBook Air (M5, 24GB)                    ESP32-S3-WROOM (N16R8)
 
 ## Wiring
 
+Full power and pin wiring: [docs/wiring.md](docs/wiring.md). Print settings per part: [docs/print.md](docs/print.md).
+
 ### ESP32 GPIO Pin Assignments
 
 Source of truth is `firmware/src/config.h.example`.
