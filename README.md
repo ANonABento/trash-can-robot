@@ -33,6 +33,11 @@ MacBook Air (M5, 24GB)                    ESP32-S3-WROOM (N16R8)
 
 Full power and pin wiring: [docs/wiring.md](docs/wiring.md). Print settings per part: [docs/print.md](docs/print.md).
 
+## Getting the STLs
+
+Download the part you need from [`stl/`](stl/): [motor_bracket](stl/motor_bracket.stl), [motor_cradle](stl/motor_cradle.stl), [wheel](stl/wheel.stl), [tire](stl/tire.stl), [wheel_coupon](stl/wheel_coupon.stl), [caster_mount](stl/caster_mount.stl), [caster_fork](stl/caster_fork.stl), [caster_wheel](stl/caster_wheel.stl), [caster_bushing](stl/caster_bushing.stl), [skid](stl/skid.stl), [l298n_mount](stl/l298n_mount.stl), [lm2596_mount](stl/lm2596_mount.stl), [cam_cradle](stl/cam_cradle.stl), [cam_fit_test](stl/cam_fit_test.stl), [bank_strap](stl/bank_strap.stl), [can_tab](stl/can_tab.stl), [eye_tab](stl/eye_tab.stl), [eye](stl/eye.stl), [eye_pupil](stl/eye_pupil.stl), [shaft_fit_test](stl/shaft_fit_test.stl), [gb_fit_test](stl/gb_fit_test.stl).
+They match the committed `cad/params.scad`. After editing `cad/params.scad`, run `./cad/render.sh --release` to rebuild them and `stl/manifest.json`, and commit the result (the tests fail until you do).
+
 CAD outputs (STLs, part and assembly PNGs, drilling template) are not committed: run `cad/render.sh` (or `cad/render.sh <part>`) to generate them in `cad/out/`, which is gitignored.
 
 ### ESP32 GPIO Pin Assignments

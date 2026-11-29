@@ -1,4 +1,6 @@
-"""Generated CAD output stays out of git: no STLs, PNGs only in docs/img/, cad/ scripts only render.sh."""
+"""Generated CAD output stays out of git except stl/ (one STL per part, fresh), PNGs only in docs/img/, cad/ scripts only render.sh."""
+import hashlib
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -11,8 +13,50 @@ def tracked():
     return subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
 
 
-def test_no_stl():
-    assert [f for f in tracked() if f.lower().endswith(".stl")] == []
+def parts():
+    return re.search(r"^PARTS=\((.*)\)", (ROOT / "cad/render.sh").read_text(), re.M).group(1).split()
+
+
+def source_hash():
+    """sha256 of cad/robot.scad and everything it includes/uses, sorted by name; same as sources() in render.sh."""
+    todo, seen = ["robot.scad"], set()
+    while todo:
+        f = todo.pop()
+        if f not in seen:
+            seen.add(f)
+            todo += re.findall(r"^\s*(?:include|use)\s*<([^>]+)>", (ROOT / "cad" / f).read_text(), re.M)
+    return hashlib.sha256(b"".join((ROOT / "cad" / f).read_bytes() for f in sorted(seen))).hexdigest()
+
+
+def manifest():
+    return json.loads((ROOT / "stl/manifest.json").read_text())
+
+
+def test_stl_only_in_stl_dir():
+    assert [f for f in tracked() if f.lower().endswith(".stl") and not f.startswith("stl/")] == []
+
+
+def test_stl_dir_matches_parts():
+    want = sorted(f"{p}.stl" for p in parts())
+    assert sorted(f[4:] for f in tracked() if f.startswith("stl/") and f != "stl/manifest.json") == want
+    assert sorted(f.name for f in (ROOT / "stl").iterdir() if f.name != "manifest.json") == want
+    assert sorted(manifest()) == sorted(parts())
+
+
+def test_stl_up_to_date():
+    fresh = source_hash()
+    stale = [p for p, entry in manifest().items() if entry["sha256"] != fresh]
+    assert not stale, "STLs out of date: run ./cad/render.sh --release"
+
+
+def test_relative_links_exist():
+    broken = []
+    for doc in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:
+        for target in re.findall(r"\]\(([^)\s]+)\)", doc.read_text()):
+            path = target.split("#", 1)[0]
+            if path and not re.match(r"[a-z]+:", path) and not (doc.parent / path).exists():
+                broken.append(f"{doc.relative_to(ROOT)}: {target}")
+    assert broken == []
 
 
 def test_png_only_in_docs_img():
@@ -24,8 +68,7 @@ def test_cad_scripts_only_render_sh():
 
 
 def test_print_order_lists_every_part():
-    parts = re.search(r"^PARTS=\((.*)\)", (ROOT / "cad/render.sh").read_text(), re.M).group(1).split()
     doc = (ROOT / "docs/print.md").read_text()
     order = doc.split("## Print order", 1)[1].split("\n|", 1)[0]
-    assert [p for p in parts if f"[`{p}`](#{p})" not in order] == []
+    assert [p for p in parts() if f"[`{p}`](../stl/{p}.stl)" not in order] == []
     assert doc.index("## Print order") < doc.index("\n|")

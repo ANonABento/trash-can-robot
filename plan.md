@@ -34,3 +34,8 @@
 - Done: "## Print order" at the top of docs/print.md, 7 steps, every PARTS name linked to its table row via `<a id>` anchors in the Part cells. Extras placed: cam_fit_test -> 1, caster_fork/caster_wheel/caster_bushing -> 4, cam_cradle -> 5, eye/eye_pupil -> 6. tests/test_repo.py checks every PARTS name is linked in the section and the section sits above the table. README already linked docs/print.md.
 - Left: nothing.
 - Surprises: Markdown tables have no row anchors, hence the inline `<a id>`. The page defaults say PETG while step 3 says PLA wheels; left as the plan asked.
+
+### Task 7 handoff (commit STLs + stale check)
+- Done: `./cad/render.sh --release` renders every PARTS entry to `stl/<part>.stl` (in parallel) and writes `stl/manifest.json` (part -> sha256 of robot.scad + its include/use files, sorted and concatenated, plus OpenSCAD version). All STLs committed. tests/test_repo.py: STLs only under stl/, stl/ == PARTS == manifest keys, hash check fails with "STLs out of date: run ./cad/render.sh --release", every relative link in README.md and docs/*.md exists. docs/print.md steps + table rows and README "Getting the STLs" link to the STLs. CI: .github/workflows/tests.yml runs test_repo.py + test_docs.py.
+- Left: STLs were rendered with OpenSCAD 2021.01 (CGAL); rerun `--release` with your newer OpenSCAD if you want manifold output (hash stays the same, only the version field changes).
+- Surprises: no CI existed before. `--backend=manifold` is not in 2021.01, so render.sh now only adds it when the binary supports it.
