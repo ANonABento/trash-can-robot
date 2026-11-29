@@ -29,3 +29,8 @@
 - Done: git rm of cad/*.stl, cad/renders/, cad/apply_task4.py and the duplicate cad/test_wheel_fea.py; .gitignore covers cad/out/, cad/renders/, cad/*.stl, cad/*.png. cad/wheel_test.md -> docs/wheel_test.md; cad/print.md merged into docs/print.md (cad copy was newer: adds tire + wheel_coupon rows). cad/README.md links fixed to ../docs/. docs/wheel_loads.md rebuilt (all values assumed). tests/test_wheel_fea.py now renders the wheel from robot.scad and uses docs/wheel_loads.md. tests/test_repo.py guards git ls-files.
 - Left: replace the assumed loads (3.5 kg robot + can, 0.6 N·m stall) with measured values and rerun the FEA (min SF 8.17 now, stall torque).
 - Surprises: docs/wheel_loads.md was never in git history, and docs/img/assembly.png was not committed either (render.sh writes it). The FEA needs openscad plus libGLU/libXft for gmsh; one gmsh run failed once with "overlapping facets" and passed on rerun.
+
+### Task 6 handoff (print order)
+- Done: "## Print order" at the top of docs/print.md, 7 steps, every PARTS name linked to its table row via `<a id>` anchors in the Part cells. Extras placed: cam_fit_test -> 1, caster_fork/caster_wheel/caster_bushing -> 4, cam_cradle -> 5, eye/eye_pupil -> 6. tests/test_repo.py checks every PARTS name is linked in the section and the section sits above the table. README already linked docs/print.md.
+- Left: nothing.
+- Surprises: Markdown tables have no row anchors, hence the inline `<a id>`. The page defaults say PETG while step 3 says PLA wheels; left as the plan asked.
