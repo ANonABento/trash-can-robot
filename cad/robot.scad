@@ -20,6 +20,25 @@ show_can = true;   // preview only
 module hang(x = 0, y = 0, rz = 0)
     translate([x, y, ride_h]) mirror([0, 0, 1]) rotate([0, 0, rz]) children();
 
+// Chamfer the bed edges of a part in print orientation (z=0 on the bed), as
+// one-layer steps edge_chamfer deep. Only the outer outline is cut: holes and
+// slots narrower than 2*chamfer_fill are filled first, so bores and slots keep
+// their size. Nothing above z=edge_chamfer changes, nor the bounding box.
+chamfer_fill  = 10;
+chamfer_steps = 3;
+module bottom_chamfer(c = edge_chamfer) {
+    if (c <= 0) children();
+    else difference() {
+        children();
+        for (i = [0:chamfer_steps - 1]) let (z = i * c / chamfer_steps, d = c - z)
+            translate([0, 0, i == 0 ? -1 : z]) linear_extrude(c / chamfer_steps + (i == 0 ? 1 : 0.001))
+                difference() {
+                    offset(delta = 5) offset(r = -chamfer_fill) offset(r = chamfer_fill) projection(cut = true) translate([0, 0, -0.01]) children();
+                    offset(delta = -d) offset(r = -chamfer_fill) offset(r = chamfer_fill) projection(cut = true) translate([0, 0, -0.01]) children();
+                }
+    }
+}
+
 module screw_hole(h = 50) cylinder(d = wood_screw_d, h = h, center = true);
 
 // M3 through the board: countersunk head flush on the board top, nut trapped in
@@ -108,21 +127,19 @@ module d_bore(h) {
 }
 
 module wheel() {
-    web_t = 4;
     set_z = hub_set_z;
     nut_w = m3_nut_af + m3_nut_fit;
+    rim_in = groove_d / 2 - rim_t;
     difference() {
         union() {
-            difference() {
+            difference() {                                   // rim
                 cylinder(r = wheel_r, h = wheel_w);
-                translate([0, 0, -1]) cylinder(r = wheel_r - 5, h = wheel_w + 2);
+                translate([0, 0, -1]) cylinder(r = rim_in, h = wheel_w + 2);
             }
-            cylinder(r = hub_r, h = wheel_w);
-            translate([0, 0, wheel_w - web_t]) difference() {
-                cylinder(r = wheel_r - 2, h = web_t);
-                for (a = [30:60:359]) rotate([0, 0, a])
-                    translate([(hub_r + wheel_r - 5) / 2, 0, -1]) cylinder(r = (wheel_r - 5 - hub_r) / 2 - 4, h = web_t + 2);
-            }
+            cylinder(r = hub_r, h = wheel_w);                // hub
+            for (i = [0:wheel_spokes - 1])                   // spokes, clear of the set-screw access at +Y
+                rotate([0, 0, 90 + 180 / wheel_spokes + i * 360 / wheel_spokes])
+                    translate([0, -spoke_w / 2, 0]) cube([rim_in + 1, spoke_w, spoke_h]);
         }
         translate([0, 0, -1]) d_bore(min(shaft_l, wheel_w) + 1);
         // set screw onto the D flat, with a driver access hole through the rim
@@ -130,11 +147,23 @@ module wheel() {
         // nut slot: nut drops in from the bed face, flats vertical, threads on the screw axis
         translate([-nut_w / 2, hub_nut_y0, -1]) cube([nut_w, hub_nut_y1 - hub_nut_y0, set_z + nut_w / 2 + 1]);
         translate([0, hub_r + 1, set_z]) rotate([-90, 0, 0]) cylinder(d = 6, h = wheel_r);
-        if (tire_groove > 0)
-            translate([0, 0, 2]) difference() {
-                cylinder(r = wheel_r + 1, h = wheel_w - 4);
-                translate([0, 0, -1]) cylinder(r = wheel_r - tire_groove / 2, h = wheel_w);
+        if (tire_groove > 0)                                 // tire groove
+            rotate_extrude($fn = 180) polygon([             // flat seat, 45° upper flank: prints without support
+                [groove_d / 2, groove_edge], [wheel_r + 1, groove_edge],
+                [wheel_r + 1, wheel_w - groove_edge + 1], [groove_d / 2, wheel_w - groove_edge - tire_groove / 2]]);
+        if (edge_chamfer > 0)                                // bed-edge chamfer on the rim
+            translate([0, 0, -0.01]) difference() {
+                cylinder(r = wheel_r + 1, h = edge_chamfer + 1);
+                cylinder(r1 = wheel_r - edge_chamfer, r2 = wheel_r + 1, h = edge_chamfer + 1);
             }
+    }
+}
+
+// TPU tire: ID tire_stretch under the groove, stretched on. Print flat in TPU.
+module tire() {
+    difference() {
+        cylinder(d = tire_od, h = tire_w, $fn = 180);
+        translate([0, 0, -1]) cylinder(d = tire_id, h = tire_w + 2, $fn = 180);
     }
 }
 
@@ -449,8 +478,8 @@ module can_tab(eye = 0) {
 // Eye, pupil and washer where they sit on a tab (same frame), pupil sagged down.
 module tab_eye(eye) {
     mirror([0, eye < 0 ? 1 : 0, 0]) translate([stalk_x0 + stalk_t + eye_depth, eye_cy, eye_z]) rotate([0, -90, 0]) {
-        color("white") eye();
-        color("black") translate([-eye_travel, 0, -2.3]) {
+        color(c_face) eye();
+        color(c_pupil) translate([-eye_travel, 0, -2.3]) {
             cylinder(d = eye_pupil_d, h = 2);
             cylinder(r = eye_stem_r, h = 2 + eye_stem_l);
             translate([0, 0, 2 + eye_face_t + 0.6]) cylinder(r = eye_washer_r, h = eye_washer_t);
@@ -578,31 +607,41 @@ module ghost_can() {
     }
 }
 
+// assembly colors, one per part group
+c_frame = "orange";                // board-mounted printed parts
+c_board = "burlywood";
+c_drive = "dimgray";               // motors, wheels, caster
+c_tire  = "black";
+c_elec  = "seagreen";              // PCBs, battery, camera
+c_face  = "white";
+c_pupil = "black";
+c_can   = [0.6, 0.75, 0.9, 0.25];  // see-through ghost
+
 module assembly() {
-    color("burlywood") translate([0, 0, ride_h]) linear_extrude(board_t) board_2d();
-    color("orange") under_parts();
-    color("orange") top_parts();
+    color(c_board) translate([0, 0, ride_h]) linear_extrude(board_t) board_2d();
+    color(c_frame) under_parts();
+    color(c_frame) top_parts();
 
     for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) {
-        translate([gearbox_face_x, drive_y, wheel_r]) ghost_motor();
-        color("dimgray") translate([wheel_cx - wheel_w / 2, drive_y, wheel_r]) rotate([0, 90, 0]) wheel();
+        translate([gearbox_face_x, drive_y, wheel_r]) color(c_drive) ghost_motor();
+        color(c_drive) translate([wheel_cx - wheel_w / 2, drive_y, wheel_r]) rotate([0, 90, 0]) { wheel(); color(c_tire) translate([0, 0, groove_edge + tire_fit_w / 2]) tire(); }
     }
     // caster, trailing backward as it would driving forward
     translate([0, caster_y, caster_plate_bot + caster_plate_t]) {
-        color("orange") caster_fork();
-        translate([0, 0, -brg_t]) ghost_bearing();
-        color("dimgray") translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl]) rotate([0, 90, 0]) caster_wheel();
+        color(c_frame) caster_fork();
+        translate([0, 0, -brg_t]) color(c_drive) ghost_bearing();
+        color(c_drive) translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl]) rotate([0, 90, 0]) caster_wheel();
     }
-    hang(l298n_pos[0], l298n_pos[1]) ghost_pcb(l298n, l298n_h, "red");
-    hang(lm2596_pos[0], lm2596_pos[1]) ghost_pcb(lm2596, lm2596_h, "blue");
-    color("darkslategray") translate([-bank[0] / 2, bank_y - bank[1] / 2, ride_h - bank[2]]) cube(bank);
+    hang(l298n_pos[0], l298n_pos[1]) ghost_pcb(l298n, l298n_h, c_elec);
+    hang(lm2596_pos[0], lm2596_pos[1]) ghost_pcb(lm2596, lm2596_h, c_elec);
+    color(c_elec) translate([-bank[0] / 2, bank_y - bank[1] / 2, ride_h - bank[2]]) cube(bank);
     hang(0, cam_y) cam_place() {
-        color("green") translate([cam_xa + ant_l, 0, 0]) cube([cam_L - ant_l, cam_T, cam_W]);
-        color("green") translate([cam_xa, 0, ant_z0]) cube([ant_l, ant_t, ant_w]);
+        color(c_elec) translate([cam_xa + ant_l, 0, 0]) cube([cam_L - ant_l, cam_T, cam_W]);
+        color(c_elec) translate([cam_xa, 0, ant_z0]) cube([ant_l, ant_t, ant_w]);
         color("black") translate([0, cam_T, cam_W / 2]) rotate([-90, 0, 0]) cylinder(d = 8, h = esp32_lens_proud);
     }
     for (t = tab_list) if (t[3] != 0) translate([t[0], t[1], ride_h + board_t]) rotate([0, 0, t[2]]) tab_eye(t[3]);
-    if (show_can) %ghost_can();
+    if (show_can) color(c_can) ghost_can();
 }
 
 module handle_2d() hull() for (s = [-1, 1]) translate([s * handle_half, handle_cy]) circle(d = handle_h);
@@ -668,10 +707,18 @@ module gb_fit_test() {
     }
 }
 
+chamfered_parts = ["motor_bracket", "motor_cradle", "caster_mount", "skid", "l298n_mount",
+    "lm2596_mount", "bank_strap", "can_tab", "eye_tab"];
 module print_part(p) {
+    if (len([for (c = chamfered_parts) if (c == p) 1]) > 0) bottom_chamfer() print_raw(p);
+    else print_raw(p);
+}
+
+module print_raw(p) {
     if (p == "motor_bracket") translate([0, 0, mbr_t]) rotate([0, 90, 0]) motor_bracket();   // plate face down
     else if (p == "motor_cradle") translate([0, 0, 6]) rotate([0, 90, 0]) motor_cradle();
     else if (p == "wheel") wheel();
+    else if (p == "tire") tire();
     else if (p == "caster_mount") caster_mount();                          // flange down
     else if (p == "caster_fork") rotate([180, 0, 0]) caster_fork();       // plate down, legs up
     else if (p == "caster_wheel") caster_wheel();

@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 
 OPENSCAD="${OPENSCAD:-$HOME/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD}"
 [ -x "$OPENSCAD" ] || OPENSCAD="$(command -v openscad)"
-PARTS=(motor_bracket motor_cradle wheel caster_mount caster_fork caster_wheel caster_bushing skid l298n_mount lm2596_mount cam_cradle cam_fit_test bank_strap can_tab eye_tab eye eye_pupil shaft_fit_test gb_fit_test)
+PARTS=(motor_bracket motor_cradle wheel tire caster_mount caster_fork caster_wheel caster_bushing skid l298n_mount lm2596_mount cam_cradle cam_fit_test bank_strap can_tab eye_tab eye eye_pupil shaft_fit_test gb_fit_test)
 COMMON=(--backend=manifold --colorscheme=Tomorrow)
 IMG=(--imgsize=1200,900)
 mkdir -p out/stl out/png
@@ -32,6 +32,11 @@ render_assembly() {
             --camera="${v#*:}" -o "out/png/assembly_${v%%:*}.png" robot.scad
         echo "  assembly_${v%%:*}"
     done
+    # colored hero image for the README
+    mkdir -p ../docs/img
+    "$OPENSCAD" -q "${COMMON[@]}" --imgsize=1600,1200 -D 'part="assembly"' -D show_can=true --autocenter --viewall \
+        --camera=0,0,0,65,0,35,0 -o ../docs/img/assembly.png robot.scad
+    echo "  docs/img/assembly.png"
 }
 
 render_sheet() {

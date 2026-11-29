@@ -2,6 +2,9 @@
 // Tags: [MEASURED] = checked on the real part, [DEFAULT] = online spec or a
 // guess. Remeasure the [DEFAULT]s, edit, run ./render.sh.
 
+// ---------- Print finish ----------
+edge_chamfer = 0.6;   // bed-edge chamfer on printed parts: hides elephant's foot, softens edges; 0 = off
+
 // ---------- Chassis: round cutting board ----------
 board_d      = 357;   // [MEASURED]
 board_t      = 7;     // [MEASURED] HDPE: too thin for wood screws, parts bolt through
@@ -61,7 +64,15 @@ gb_boss_d    = 12;    // [PHOTO] raised ring around the shaft
 // ---------- Wheels (printed by default) ----------
 wheel_d      = 80;    // [DEFAULT]
 wheel_w      = 20;
-tire_groove  = 4;     // 2mm deep groove for an O-ring, rubber band or inner-tube strip; 0 = none
+tire_groove  = 4;     // 2mm deep groove (diameter loss) for the TPU tire or an O-ring; 0 = none
+groove_edge  = 2;     // rim lip below the groove / below its 45° flank
+wheel_spokes = 5;     // spoke count (>=5 keeps the rim stiff)
+spoke_w      = 6;     // spoke width
+spoke_h      = 10;    // spoke height from the hub (bed) face
+rim_t        = 4;     // radial rim wall under the groove (>=4)
+tire_stretch = 0.02;  // TPU tire ID this much under the groove diameter
+tire_t       = 3;     // tire radial thickness
+tire_fit_w   = 0.4;   // tire narrower than the groove, total
 edge_margin  = 6;     // wheel outer face inset from the board edge
 
 // ---------- Drive layout ----------
@@ -145,6 +156,10 @@ hub_nut_gap  = 1.5;   // plastic between the D flat and the nut
 hub_nut_y0   = shaft_flat - shaft_d / 2 + fit / 2 + hub_nut_gap;  // nut inner face, from axis
 hub_nut_y1   = hub_nut_y0 + m3_nut_t + 0.4;                       // nut outer face (slot 0.4 loose)
 hub_wall_min = 3;     // plastic outside the nut trap
+groove_d     = wheel_d - tire_groove;
+tire_id      = groove_d * (1 - tire_stretch);
+tire_od      = tire_id + 2 * tire_t;
+tire_w       = wheel_w - 2 * groove_edge - tire_groove / 2 - tire_fit_w;  // flat part of the seat
 hub_r        = max(9, ceil(hub_nut_y1 + hub_wall_min));            // 10 with defaults
 motor_total_l  = gearbox_l + motor_l + motor_tail_l;
 handle_cy    = -(board_r - handle_from_edge - handle_h / 2);
