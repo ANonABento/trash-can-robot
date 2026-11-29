@@ -20,6 +20,25 @@ show_can = true;   // preview only
 module hang(x = 0, y = 0, rz = 0)
     translate([x, y, ride_h]) mirror([0, 0, 1]) rotate([0, 0, rz]) children();
 
+// Chamfer the bed edges of a part in print orientation (z=0 on the bed), as
+// one-layer steps edge_chamfer deep. Only the outer outline is cut: holes and
+// slots narrower than 2*chamfer_fill are filled first, so bores and slots keep
+// their size. Nothing above z=edge_chamfer changes, nor the bounding box.
+chamfer_fill  = 10;
+chamfer_steps = 3;
+module bottom_chamfer(c = edge_chamfer) {
+    if (c <= 0) children();
+    else difference() {
+        children();
+        for (i = [0:chamfer_steps - 1]) let (z = i * c / chamfer_steps, d = c - z)
+            translate([0, 0, i == 0 ? -1 : z]) linear_extrude(c / chamfer_steps + (i == 0 ? 1 : 0.001))
+                difference() {
+                    offset(delta = 5) offset(r = -chamfer_fill) offset(r = chamfer_fill) projection(cut = true) translate([0, 0, -0.01]) children();
+                    offset(delta = -d) offset(r = -chamfer_fill) offset(r = chamfer_fill) projection(cut = true) translate([0, 0, -0.01]) children();
+                }
+    }
+}
+
 module screw_hole(h = 50) cylinder(d = wood_screw_d, h = h, center = true);
 
 // M3 through the board: countersunk head flush on the board top, nut trapped in
@@ -668,7 +687,14 @@ module gb_fit_test() {
     }
 }
 
+chamfered_parts = ["motor_bracket", "motor_cradle", "caster_mount", "skid", "l298n_mount",
+    "lm2596_mount", "bank_strap", "can_tab", "eye_tab"];
 module print_part(p) {
+    if (len([for (c = chamfered_parts) if (c == p) 1]) > 0) bottom_chamfer() print_raw(p);
+    else print_raw(p);
+}
+
+module print_raw(p) {
     if (p == "motor_bracket") translate([0, 0, mbr_t]) rotate([0, 90, 0]) motor_bracket();   // plate face down
     else if (p == "motor_cradle") translate([0, 0, 6]) rotate([0, 90, 0]) motor_cradle();
     else if (p == "wheel") wheel();

@@ -2,6 +2,9 @@
 // Tags: [MEASURED] = checked on the real part, [DEFAULT] = online spec or a
 // guess. Remeasure the [DEFAULT]s, edit, run ./render.sh.
 
+// ---------- Print finish ----------
+edge_chamfer = 0.6;   // bed-edge chamfer on printed parts: hides elephant's foot, softens edges; 0 = off
+
 // ---------- Chassis: round cutting board ----------
 board_d      = 357;   // [MEASURED]
 board_t      = 7;     // [MEASURED] HDPE: too thin for wood screws, parts bolt through
