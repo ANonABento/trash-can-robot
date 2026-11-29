@@ -126,6 +126,15 @@ module d_bore(h) {
     }
 }
 
+// One curved spoke, 2D: hub_r - 1 out to the rim, sweeping spoke_sweep degrees.
+module spoke2d(rim_in) {
+    n = 12;                                                    // segments per spoke
+    for (k = [0:n - 1]) hull() for (j = [k, k + 1]) let (
+            t = j / n, r = hub_r - 1 + t * (rim_in - hub_r + 2), a = t * spoke_sweep,
+            w = spoke_w_hub + t * (spoke_w_rim - spoke_w_hub))
+        rotate(a) translate([r, 0]) circle(d = w, $fn = 24);
+}
+
 module wheel() {
     set_z = hub_set_z;
     nut_w = m3_nut_af + m3_nut_fit;
@@ -133,18 +142,13 @@ module wheel() {
     rim_in = gr - rim_t;
     seat_top = wheel_w - groove_edge - tire_groove / 2;      // top of the flat seat
     bead_z = (groove_edge + lip_undercut + seat_top) / 2;
-    n = 12;                                                    // segments per spoke
-    module spoke2d() for (k = [0:n - 1]) hull() for (j = [k, k + 1]) let (
-            t = j / n, r = hub_r - 1 + t * (rim_in - hub_r + 2), a = t * spoke_sweep,
-            w = spoke_w_hub + t * (spoke_w_rim - spoke_w_hub))
-        rotate(a) translate([r, 0]) circle(d = w, $fn = 24);
     difference() {
         // web: full-width curved spokes + hub + rim, filleted where they meet
         linear_extrude(wheel_w) offset(r = -spoke_fillet, $fn = 32) offset(r = spoke_fillet, $fn = 32) union() {
             difference() { circle(r = wheel_r); circle(r = rim_in); }
             circle(r = hub_r);
             for (i = [0:wheel_spokes - 1])     // clear of the set-screw access at +Y
-                rotate(90 + 180 / wheel_spokes - spoke_sweep / 2 + i * 360 / wheel_spokes) spoke2d();
+                rotate(90 + 180 / wheel_spokes - spoke_sweep / 2 + i * 360 / wheel_spokes) spoke2d(rim_in);
         }
         translate([0, 0, -1]) d_bore(min(shaft_l, wheel_w) + 1);
         // set screw onto the D flat, with a driver access hole through the rim
@@ -167,11 +171,42 @@ module wheel() {
     }
 }
 
-// TPU tire: ID tire_stretch under the groove, stretched on. Print flat in TPU.
+// TPU tire: ID tire_stretch under the groove, stretched on. Modelled as it sits on the
+// wheel (z=0 at the lower dovetail lip): the bottom face leans up like the lip, and an
+// inside notch takes the wheel's seat bead, so the band can't walk off sideways.
+// Printed flipped (flat face down), see print_raw.
 module tire() {
+    ri = tire_id / 2;
+    ro = tire_od / 2;
+    lip_run = wheel_r - groove_d / 2;                                    // radial run of the lip
+    bz = (groove_edge + lip_undercut + wheel_w - groove_edge - tire_groove / 2) / 2
+         - groove_edge - tire_fit_w / 2;                                 // bead height, tire coords
+    rotate_extrude($fn = 180) polygon([
+        [ri, 0], [ri + lip_run, lip_undercut], [ro, lip_undercut], [ro, tire_w], [ri, tire_w],
+        [ri, bz + bead_h + tire_bead_clr], [ri + bead_h, bz], [ri, bz - bead_h - tire_bead_clr]]);
+}
+
+// Wheel test coupon: hub + one spoke + a rim segment, same section as the wheel.
+// Bore on a horizontal rod, weights hang from the hole at the rim (docs/wheel_test.md).
+coupon_arc  = 30;     // rim segment, degrees
+coupon_hole = 4.2;    // 4 mm hanger hole (+0.2), vertical
+module wheel_coupon() {
+    gr = groove_d / 2;
+    rim_in = gr - rim_t;
+    rim_mid = (gr + rim_in) / 2;
+    hole_a = spoke_sweep;                                                 // where the spoke meets the rim
     difference() {
-        cylinder(d = tire_od, h = tire_w, $fn = 180);
-        translate([0, 0, -1]) cylinder(d = tire_id, h = tire_w + 2, $fn = 180);
+        linear_extrude(wheel_w) offset(r = -spoke_fillet, $fn = 32) offset(r = spoke_fillet, $fn = 32) union() {
+            intersection() {
+                difference() { circle(r = gr, $fn = 180); circle(r = rim_in, $fn = 180); }
+                polygon([[0, 0], for (a = [hole_a - coupon_arc / 2 : 5 : hole_a + coupon_arc / 2]) (gr + 5) * [cos(a), sin(a)]]);
+            }
+            circle(r = hub_r, $fn = 64);
+            spoke2d(rim_in);
+            rotate(hole_a) translate([rim_mid, 0]) circle(d = coupon_hole + 2 * 3, $fn = 48);   // boss: 3 mm wall round the hole
+        }
+        translate([0, 0, -1]) d_bore(wheel_w + 2);
+        rotate(hole_a) translate([rim_mid, 0, -1]) cylinder(d = coupon_hole, h = wheel_w + 2, $fn = 32);
     }
 }
 
@@ -726,7 +761,8 @@ module print_raw(p) {
     if (p == "motor_bracket") translate([0, 0, mbr_t]) rotate([0, 90, 0]) motor_bracket();   // plate face down
     else if (p == "motor_cradle") translate([0, 0, 6]) rotate([0, 90, 0]) motor_cradle();
     else if (p == "wheel") wheel();
-    else if (p == "tire") tire();
+    else if (p == "tire") translate([0, 0, tire_w]) mirror([0, 0, 1]) tire();   // flat face down
+    else if (p == "wheel_coupon") wheel_coupon();
     else if (p == "caster_mount") caster_mount();                          // flange down
     else if (p == "caster_fork") rotate([180, 0, 0]) caster_fork();       // plate down, legs up
     else if (p == "caster_wheel") caster_wheel();

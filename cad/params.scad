@@ -79,6 +79,7 @@ insert_l     = 5;     // insert length + 1
 rim_t        = 4;     // radial rim wall under the groove (>=4)
 tire_stretch = 0.02;  // TPU tire ID this much under the groove diameter
 tire_t       = 3;     // tire radial thickness
+tire_bead_clr = 0.2;  // tire's inside notch this much wider than the seat bead, each flank
 tire_fit_w   = 0.4;   // tire narrower than the groove, total
 edge_margin  = 6;     // wheel outer face inset from the board edge
 
