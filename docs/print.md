@@ -10,6 +10,8 @@ Parts come from `cad/render.sh` (`PARTS`); STLs land in `cad/out/stl/` already i
 | motor_bracket | 2 | Flange on bed | 40% | 4 | Load-bearing |
 | motor_cradle | 2 | Flat side on bed | 30% | 3 | |
 | wheel | 2 | Hub face on bed | 40% | 5 | Hub wall ≥3 mm; M3 nut trap + set screw on the flat |
+| tire | 2 | Flat face down (as exported) | 15% | 3 | TPU 95A; stretch on, inside notch over the seat bead |
+| wheel_coupon | 1 | Hub face on bed (as exported) | 40% | 5 | Same settings as the wheel; hanging-weight test, see docs/wheel_test.md |
 | caster_mount | 1 | Flange on bed | 40% | 4 | |
 | caster_fork | 1 | As exported | 40% | 4 | |
 | caster_wheel | 1 | Side on bed | 30% | 3 | |

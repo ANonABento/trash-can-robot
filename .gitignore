@@ -8,3 +8,6 @@ log/
 cad/out/
 .pio/
 capture.jpg
+cad/renders/
+cad/*.stl
+cad/*.png
