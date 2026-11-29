@@ -14,3 +14,8 @@
 - Done: docs/wiring.md (bank → 12V PD trigger → 3A fuse → L298N + 1000µF cap, LM2596 5V → ESP32, all PIN_ defines, shared ground), docs/print.md (all PARTS with count/orientation/infill/walls), README links, tests/test_docs.py keeps both in sync.
 - Left: confirm can_tab/skid counts against the assembly render; 3A fuse is a choice, not measured.
 - Surprises: camera pins are board traces, so only the six motor signals need wires.
+
+### Polish Task 1 handoff (repo cleanup)
+- Done: removed committed cad/wheel.stl, cad/shaft_fit_test.stl, cad/gb_fit_test.stl and cad/renders/; README Wiring section now points to `cad/render.sh` → `cad/out/`.
+- Left: nothing for R1.
+- Surprises: `cad/out/` was already in .gitignore, so no change there.
