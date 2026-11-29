@@ -19,3 +19,8 @@
 - Done: removed committed cad/wheel.stl, cad/shaft_fit_test.stl, cad/gb_fit_test.stl and cad/renders/; README Wiring section now points to `cad/render.sh` → `cad/out/`.
 - Left: nothing for R1.
 - Surprises: `cad/out/` was already in .gitignore, so no change there.
+
+### Wheels Task 2 handoff (FEA script)
+- Done: tools/wheel_fea.py renders `wheel` with openscad (or `--stl`), remeshes it with gmsh into linear tets, and runs scikit-fem linear elasticity per row of the `| case | value | unit |` table in docs/wheel_loads.md (case starts with radial/torque/side; N, N·m or N·mm). Prints peak von Mises, max displacement and SF vs 25 MPa (PLA across layers); exits 1 if any SF < 2. tests/test_wheel_fea.py checks the parser and runs the FEA on cad/wheel.stl (xfail if SF < 2).
+- Left: docs/wheel_loads.md (task 1) is not on this branch, so `python tools/wheel_fea.py` exits with "not found" until it lands in that table format; the test uses placeholder loads (90 N bump, 0.6 N·m stall, 15 N side) meanwhile. With those, the current wheel gives min SF 3.06 (radial bump, peak at the top edge of a spoke, z≈10).
+- Surprises: TetGen on the openscad STL made sliver tets (fake 1500 MPa peaks), hence gmsh remeshing. gmsh on Linux needs libGLU (apt libglu1-mesa). Boundary conditions: radial/side load on the tire seat over ±10° at 36° (between spokes) with the bore fixed; torque as tangential traction over the whole bore with the patch fixed, not just the D-flat.
