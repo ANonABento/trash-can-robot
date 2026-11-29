@@ -108,9 +108,9 @@ module d_bore(h) {
 }
 
 module wheel() {
-    hub_r = 9;
     web_t = 4;
-    set_z = min(shaft_in_wheel, wheel_w) / 2;   // middle of the shaft that's actually in the hub
+    set_z = hub_set_z;
+    nut_w = m3_nut_af + m3_nut_fit;
     difference() {
         union() {
             difference() {
@@ -126,7 +126,9 @@ module wheel() {
         }
         translate([0, 0, -1]) d_bore(min(shaft_l, wheel_w) + 1);
         // set screw onto the D flat, with a driver access hole through the rim
-        translate([0, 0, set_z]) rotate([-90, 0, 0]) cylinder(d = m3_tap_d, h = wheel_r + 1);
+        translate([0, 0, set_z]) rotate([-90, 0, 0]) cylinder(d = m3_clear_d, h = wheel_r + 1, $fn = 24);
+        // nut slot: nut drops in from the bed face, flats vertical, threads on the screw axis
+        translate([-nut_w / 2, hub_nut_y0, -1]) cube([nut_w, hub_nut_y1 - hub_nut_y0, set_z + nut_w / 2 + 1]);
         translate([0, hub_r + 1, set_z]) rotate([-90, 0, 0]) cylinder(d = 6, h = wheel_r);
         if (tire_groove > 0)
             translate([0, 0, 2]) difference() {
