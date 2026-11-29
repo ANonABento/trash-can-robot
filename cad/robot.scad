@@ -478,8 +478,8 @@ module can_tab(eye = 0) {
 // Eye, pupil and washer where they sit on a tab (same frame), pupil sagged down.
 module tab_eye(eye) {
     mirror([0, eye < 0 ? 1 : 0, 0]) translate([stalk_x0 + stalk_t + eye_depth, eye_cy, eye_z]) rotate([0, -90, 0]) {
-        color("white") eye();
-        color("black") translate([-eye_travel, 0, -2.3]) {
+        color(c_face) eye();
+        color(c_pupil) translate([-eye_travel, 0, -2.3]) {
             cylinder(d = eye_pupil_d, h = 2);
             cylinder(r = eye_stem_r, h = 2 + eye_stem_l);
             translate([0, 0, 2 + eye_face_t + 0.6]) cylinder(r = eye_washer_r, h = eye_washer_t);
@@ -607,31 +607,41 @@ module ghost_can() {
     }
 }
 
+// assembly colors, one per part group
+c_frame = "orange";                // board-mounted printed parts
+c_board = "burlywood";
+c_drive = "dimgray";               // motors, wheels, caster
+c_tire  = "black";
+c_elec  = "seagreen";              // PCBs, battery, camera
+c_face  = "white";
+c_pupil = "black";
+c_can   = [0.6, 0.75, 0.9, 0.25];  // see-through ghost
+
 module assembly() {
-    color("burlywood") translate([0, 0, ride_h]) linear_extrude(board_t) board_2d();
-    color("orange") under_parts();
-    color("orange") top_parts();
+    color(c_board) translate([0, 0, ride_h]) linear_extrude(board_t) board_2d();
+    color(c_frame) under_parts();
+    color(c_frame) top_parts();
 
     for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) {
-        translate([gearbox_face_x, drive_y, wheel_r]) ghost_motor();
-        color("dimgray") translate([wheel_cx - wheel_w / 2, drive_y, wheel_r]) rotate([0, 90, 0]) { wheel(); color("black") translate([0, 0, groove_edge + tire_fit_w / 2]) tire(); }
+        translate([gearbox_face_x, drive_y, wheel_r]) color(c_drive) ghost_motor();
+        color(c_drive) translate([wheel_cx - wheel_w / 2, drive_y, wheel_r]) rotate([0, 90, 0]) { wheel(); color(c_tire) translate([0, 0, groove_edge + tire_fit_w / 2]) tire(); }
     }
     // caster, trailing backward as it would driving forward
     translate([0, caster_y, caster_plate_bot + caster_plate_t]) {
-        color("orange") caster_fork();
-        translate([0, 0, -brg_t]) ghost_bearing();
-        color("dimgray") translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl]) rotate([0, 90, 0]) caster_wheel();
+        color(c_frame) caster_fork();
+        translate([0, 0, -brg_t]) color(c_drive) ghost_bearing();
+        color(c_drive) translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl]) rotate([0, 90, 0]) caster_wheel();
     }
-    hang(l298n_pos[0], l298n_pos[1]) ghost_pcb(l298n, l298n_h, "red");
-    hang(lm2596_pos[0], lm2596_pos[1]) ghost_pcb(lm2596, lm2596_h, "blue");
-    color("darkslategray") translate([-bank[0] / 2, bank_y - bank[1] / 2, ride_h - bank[2]]) cube(bank);
+    hang(l298n_pos[0], l298n_pos[1]) ghost_pcb(l298n, l298n_h, c_elec);
+    hang(lm2596_pos[0], lm2596_pos[1]) ghost_pcb(lm2596, lm2596_h, c_elec);
+    color(c_elec) translate([-bank[0] / 2, bank_y - bank[1] / 2, ride_h - bank[2]]) cube(bank);
     hang(0, cam_y) cam_place() {
-        color("green") translate([cam_xa + ant_l, 0, 0]) cube([cam_L - ant_l, cam_T, cam_W]);
-        color("green") translate([cam_xa, 0, ant_z0]) cube([ant_l, ant_t, ant_w]);
+        color(c_elec) translate([cam_xa + ant_l, 0, 0]) cube([cam_L - ant_l, cam_T, cam_W]);
+        color(c_elec) translate([cam_xa, 0, ant_z0]) cube([ant_l, ant_t, ant_w]);
         color("black") translate([0, cam_T, cam_W / 2]) rotate([-90, 0, 0]) cylinder(d = 8, h = esp32_lens_proud);
     }
     for (t = tab_list) if (t[3] != 0) translate([t[0], t[1], ride_h + board_t]) rotate([0, 0, t[2]]) tab_eye(t[3]);
-    if (show_can) %ghost_can();
+    if (show_can) color(c_can) ghost_can();
 }
 
 module handle_2d() hull() for (s = [-1, 1]) translate([s * handle_half, handle_cy]) circle(d = handle_h);

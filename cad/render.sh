@@ -32,6 +32,11 @@ render_assembly() {
             --camera="${v#*:}" -o "out/png/assembly_${v%%:*}.png" robot.scad
         echo "  assembly_${v%%:*}"
     done
+    # colored hero image for the README
+    mkdir -p ../docs/img
+    "$OPENSCAD" -q "${COMMON[@]}" --imgsize=1600,1200 -D 'part="assembly"' -D show_can=true --autocenter --viewall \
+        --camera=0,0,0,65,0,35,0 -o ../docs/img/assembly.png robot.scad
+    echo "  docs/img/assembly.png"
 }
 
 render_sheet() {
