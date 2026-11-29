@@ -129,29 +129,37 @@ module d_bore(h) {
 module wheel() {
     set_z = hub_set_z;
     nut_w = m3_nut_af + m3_nut_fit;
-    rim_in = groove_d / 2 - rim_t;
+    gr = groove_d / 2;
+    rim_in = gr - rim_t;
+    seat_top = wheel_w - groove_edge - tire_groove / 2;      // top of the flat seat
+    bead_z = (groove_edge + lip_undercut + seat_top) / 2;
+    n = 12;                                                    // segments per spoke
+    module spoke2d() for (k = [0:n - 1]) hull() for (j = [k, k + 1]) let (
+            t = j / n, r = hub_r - 1 + t * (rim_in - hub_r + 2), a = t * spoke_sweep,
+            w = spoke_w_hub + t * (spoke_w_rim - spoke_w_hub))
+        rotate(a) translate([r, 0]) circle(d = w, $fn = 24);
     difference() {
-        union() {
-            difference() {                                   // rim
-                cylinder(r = wheel_r, h = wheel_w);
-                translate([0, 0, -1]) cylinder(r = rim_in, h = wheel_w + 2);
-            }
-            cylinder(r = hub_r, h = wheel_w);                // hub
-            for (i = [0:wheel_spokes - 1])                   // spokes, clear of the set-screw access at +Y
-                rotate([0, 0, 90 + 180 / wheel_spokes + i * 360 / wheel_spokes])
-                    translate([0, -spoke_w / 2, 0]) cube([rim_in + 1, spoke_w, spoke_h]);
+        // web: full-width curved spokes + hub + rim, filleted where they meet
+        linear_extrude(wheel_w) offset(r = -spoke_fillet, $fn = 32) offset(r = spoke_fillet, $fn = 32) union() {
+            difference() { circle(r = wheel_r); circle(r = rim_in); }
+            circle(r = hub_r);
+            for (i = [0:wheel_spokes - 1])     // clear of the set-screw access at +Y
+                rotate(90 + 180 / wheel_spokes - spoke_sweep / 2 + i * 360 / wheel_spokes) spoke2d();
         }
         translate([0, 0, -1]) d_bore(min(shaft_l, wheel_w) + 1);
         // set screw onto the D flat, with a driver access hole through the rim
         translate([0, 0, set_z]) rotate([-90, 0, 0]) cylinder(d = m3_clear_d, h = wheel_r + 1, $fn = 24);
-        // nut slot: nut drops in from the bed face, flats vertical, threads on the screw axis
-        translate([-nut_w / 2, hub_nut_y0, -1]) cube([nut_w, hub_nut_y1 - hub_nut_y0, set_z + nut_w / 2 + 1]);
+        if (hub_insert)                       // heat-set insert pressed in radially from the hub face
+            translate([0, hub_r - insert_l, set_z]) rotate([-90, 0, 0]) cylinder(d = insert_d, h = insert_l + 1, $fn = 24);
+        else                                  // nut slot: nut drops in from the bed face
+            translate([-nut_w / 2, hub_nut_y0, -1]) cube([nut_w, hub_nut_y1 - hub_nut_y0, set_z + nut_w / 2 + 1]);
         translate([0, hub_r + 1, set_z]) rotate([-90, 0, 0]) cylinder(d = 6, h = wheel_r);
-        if (tire_groove > 0)                                 // tire groove
-            rotate_extrude($fn = 180) polygon([             // flat seat, 45° upper flank: prints without support
-                [groove_d / 2, groove_edge], [wheel_r + 1, groove_edge],
-                [wheel_r + 1, wheel_w - groove_edge + 1], [groove_d / 2, wheel_w - groove_edge - tire_groove / 2]]);
-        if (edge_chamfer > 0)                                // bed-edge chamfer on the rim
+        if (tire_groove > 0)                  // dovetail tire groove with a centre bead, no support needed:
+            rotate_extrude($fn = 180) polygon([   // lower lip leans over the seat, upper flank 45°, bead 45°
+                [gr, groove_edge], [wheel_r + 1, groove_edge + lip_undercut * (wheel_r + 1 - gr) / (wheel_r - gr)],
+                [wheel_r + 1, wheel_w - groove_edge + 1], [gr, seat_top],
+                [gr, bead_z + bead_h], [gr + bead_h, bead_z], [gr, bead_z - bead_h]]);
+        if (edge_chamfer > 0)                 // bed-edge chamfer on the rim
             translate([0, 0, -0.01]) difference() {
                 cylinder(r = wheel_r + 1, h = edge_chamfer + 1);
                 cylinder(r1 = wheel_r - edge_chamfer, r2 = wheel_r + 1, h = edge_chamfer + 1);

@@ -66,9 +66,16 @@ wheel_d      = 80;    // [DEFAULT]
 wheel_w      = 20;
 tire_groove  = 4;     // 2mm deep groove (diameter loss) for the TPU tire or an O-ring; 0 = none
 groove_edge  = 2;     // rim lip below the groove / below its 45° flank
-wheel_spokes = 5;     // spoke count (>=5 keeps the rim stiff)
-spoke_w      = 6;     // spoke width
-spoke_h      = 10;    // spoke height from the hub (bed) face
+wheel_spokes = 6;     // spoke count (6 curved full-width spokes; >=5 keeps the rim stiff)
+spoke_w_hub  = 4.4;     // curved full-width spoke: width at the hub
+spoke_w_rim  = 3.4;     // ... and at the rim
+spoke_sweep  = 20;    // degrees each spoke curves from hub to rim
+spoke_fillet = 2;     // fillet where spokes meet hub and rim (>=2)
+lip_undercut = 1;     // dovetail: lower groove lip rises this much outward, so the tire bead can't ride over it
+bead_h       = 0.8;   // ridge in the middle of the tire seat (45° flanks), bites into the TPU band
+hub_insert   = false; // true: M3 heat-set insert (radial) instead of the nut trap
+insert_d     = 4.0;   // hole for a short M3 heat-set insert (4.6-5 mm knurl OD; check yours)
+insert_l     = 5;     // insert length + 1
 rim_t        = 4;     // radial rim wall under the groove (>=4)
 tire_stretch = 0.02;  // TPU tire ID this much under the groove diameter
 tire_t       = 3;     // tire radial thickness
@@ -155,12 +162,12 @@ hub_set_z    = min(shaft_in_wheel, wheel_w) / 2;
 hub_nut_gap  = 1.5;   // plastic between the D flat and the nut
 hub_nut_y0   = shaft_flat - shaft_d / 2 + fit / 2 + hub_nut_gap;  // nut inner face, from axis
 hub_nut_y1   = hub_nut_y0 + m3_nut_t + 0.4;                       // nut outer face (slot 0.4 loose)
-hub_wall_min = 3;     // plastic outside the nut trap
+hub_wall_min = 4;     // plastic outside the nut trap / around the set screw (>=4)
 groove_d     = wheel_d - tire_groove;
 tire_id      = groove_d * (1 - tire_stretch);
 tire_od      = tire_id + 2 * tire_t;
 tire_w       = wheel_w - 2 * groove_edge - tire_groove / 2 - tire_fit_w;  // flat part of the seat
-hub_r        = max(9, ceil(hub_nut_y1 + hub_wall_min));            // 10 with defaults
+hub_r        = max(9, ceil(hub_nut_y1 + hub_wall_min));            // 11 with defaults
 motor_total_l  = gearbox_l + motor_l + motor_tail_l;
 handle_cy    = -(board_r - handle_from_edge - handle_h / 2);
 caster_wr    = caster_wheel_d / 2;
