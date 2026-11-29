@@ -1,4 +1,4 @@
-"""Run tools/wheel_fea.py: load-table parsing, and the FEA itself on the committed wheel STL."""
+"""Run tools/wheel_fea.py: load-table parsing, and the FEA itself on the wheel rendered from cad/robot.scad."""
 import subprocess
 import sys
 from pathlib import Path
@@ -31,13 +31,8 @@ def test_parse_loads_rejects_unknown_unit(tmp_path):
         wheel_fea.parse_loads(f)
 
 
-def test_wheel_fea(tmp_path):
-    loads = ROOT / "docs" / "wheel_loads.md"
-    if not loads.exists():
-        loads = tmp_path / "loads.md"
-        loads.write_text(TABLE)
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "wheel_fea.py"), "--loads", str(loads),
-                        "--stl", str(ROOT / "cad" / "wheel.stl")], capture_output=True, text=True, timeout=300)
+def test_wheel_fea():
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "wheel_fea.py")], capture_output=True, text=True, timeout=300)
     assert r.returncode in (0, 1), r.stderr
     assert "peak VM MPa" in r.stdout and "min SF" in r.stdout, r.stdout
     if r.returncode == 1:
