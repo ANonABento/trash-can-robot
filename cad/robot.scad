@@ -127,21 +127,19 @@ module d_bore(h) {
 }
 
 module wheel() {
-    web_t = 4;
     set_z = hub_set_z;
     nut_w = m3_nut_af + m3_nut_fit;
+    rim_in = groove_d / 2 - rim_t;
     difference() {
         union() {
-            difference() {
+            difference() {                                   // rim
                 cylinder(r = wheel_r, h = wheel_w);
-                translate([0, 0, -1]) cylinder(r = wheel_r - 5, h = wheel_w + 2);
+                translate([0, 0, -1]) cylinder(r = rim_in, h = wheel_w + 2);
             }
-            cylinder(r = hub_r, h = wheel_w);
-            translate([0, 0, wheel_w - web_t]) difference() {
-                cylinder(r = wheel_r - 2, h = web_t);
-                for (a = [30:60:359]) rotate([0, 0, a])
-                    translate([(hub_r + wheel_r - 5) / 2, 0, -1]) cylinder(r = (wheel_r - 5 - hub_r) / 2 - 4, h = web_t + 2);
-            }
+            cylinder(r = hub_r, h = wheel_w);                // hub
+            for (i = [0:wheel_spokes - 1])                   // spokes, clear of the set-screw access at +Y
+                rotate([0, 0, 90 + 180 / wheel_spokes + i * 360 / wheel_spokes])
+                    translate([0, -spoke_w / 2, 0]) cube([rim_in + 1, spoke_w, spoke_h]);
         }
         translate([0, 0, -1]) d_bore(min(shaft_l, wheel_w) + 1);
         // set screw onto the D flat, with a driver access hole through the rim
@@ -149,11 +147,23 @@ module wheel() {
         // nut slot: nut drops in from the bed face, flats vertical, threads on the screw axis
         translate([-nut_w / 2, hub_nut_y0, -1]) cube([nut_w, hub_nut_y1 - hub_nut_y0, set_z + nut_w / 2 + 1]);
         translate([0, hub_r + 1, set_z]) rotate([-90, 0, 0]) cylinder(d = 6, h = wheel_r);
-        if (tire_groove > 0)
-            translate([0, 0, 2]) difference() {
-                cylinder(r = wheel_r + 1, h = wheel_w - 4);
-                translate([0, 0, -1]) cylinder(r = wheel_r - tire_groove / 2, h = wheel_w);
+        if (tire_groove > 0)                                 // tire groove
+            rotate_extrude($fn = 180) polygon([             // flat seat, 45° upper flank: prints without support
+                [groove_d / 2, groove_edge], [wheel_r + 1, groove_edge],
+                [wheel_r + 1, wheel_w - groove_edge + 1], [groove_d / 2, wheel_w - groove_edge - tire_groove / 2]]);
+        if (edge_chamfer > 0)                                // bed-edge chamfer on the rim
+            translate([0, 0, -0.01]) difference() {
+                cylinder(r = wheel_r + 1, h = edge_chamfer + 1);
+                cylinder(r1 = wheel_r - edge_chamfer, r2 = wheel_r + 1, h = edge_chamfer + 1);
             }
+    }
+}
+
+// TPU tire: ID tire_stretch under the groove, stretched on. Print flat in TPU.
+module tire() {
+    difference() {
+        cylinder(d = tire_od, h = tire_w, $fn = 180);
+        translate([0, 0, -1]) cylinder(d = tire_id, h = tire_w + 2, $fn = 180);
     }
 }
 
@@ -604,7 +614,7 @@ module assembly() {
 
     for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) {
         translate([gearbox_face_x, drive_y, wheel_r]) ghost_motor();
-        color("dimgray") translate([wheel_cx - wheel_w / 2, drive_y, wheel_r]) rotate([0, 90, 0]) wheel();
+        color("dimgray") translate([wheel_cx - wheel_w / 2, drive_y, wheel_r]) rotate([0, 90, 0]) { wheel(); color("black") translate([0, 0, groove_edge + tire_fit_w / 2]) tire(); }
     }
     // caster, trailing backward as it would driving forward
     translate([0, caster_y, caster_plate_bot + caster_plate_t]) {
@@ -698,6 +708,7 @@ module print_raw(p) {
     if (p == "motor_bracket") translate([0, 0, mbr_t]) rotate([0, 90, 0]) motor_bracket();   // plate face down
     else if (p == "motor_cradle") translate([0, 0, 6]) rotate([0, 90, 0]) motor_cradle();
     else if (p == "wheel") wheel();
+    else if (p == "tire") tire();
     else if (p == "caster_mount") caster_mount();                          // flange down
     else if (p == "caster_fork") rotate([180, 0, 0]) caster_fork();       // plate down, legs up
     else if (p == "caster_wheel") caster_wheel();
