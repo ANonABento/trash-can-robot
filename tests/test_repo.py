@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT_EXT = (".py", ".sh")
+SHELVED = "Shelved (eyes = false)"
 
 
 def tracked():
@@ -70,7 +71,9 @@ def test_cad_scripts_only_render_sh():
 def test_print_order_lists_every_part():
     doc = (ROOT / "docs/print.md").read_text()
     order = doc.split("## Print order", 1)[1].split("\n|", 1)[0]
-    assert [p for p in parts() if f"[`{p}`](../stl/{p}.stl)" not in order] == []
+    shelved = table_parts(section(doc, SHELVED))
+    assert [p for p in parts() if p not in shelved and f"[`{p}`](../stl/{p}.stl)" not in order] == []
+    assert [p for p in shelved if f"(../stl/{p}.stl)" in order] == []
     assert doc.index("## Print order") < doc.index("\n|")
 
 
@@ -84,8 +87,16 @@ def table_parts(text):
 
 def test_print_tables_split_parts():
     doc = (ROOT / "docs/print.md").read_text()
-    assert re.findall(r"^## (.+)$", doc, re.M) == ["Print order", "Test prints", "Final parts"]
+    assert re.findall(r"^## (.+)$", doc, re.M) == ["Print order", "Test prints", "Final parts", SHELVED]
     tests, final = table_parts(section(doc, "Test prints")), table_parts(section(doc, "Final parts"))
-    assert sorted(tests + final) == sorted(parts())
+    shelved = table_parts(section(doc, SHELVED))
+    assert sorted(tests + final + shelved) == sorted(parts())
+    assert [p for p in tests + shelved if p in final] == []
+    assert sorted(shelved) == ["eye", "eye_pupil", "eye_tab"]
     assert sorted(tests) == ["gb_fit_test", "shaft_fit_test", "wheel_coupon"]
     assert "(wheel_test.md)" in section(doc, "Test prints")
+
+
+def test_parts_sheet_has_every_part():
+    sheet = re.search(r"^print_parts = \[(.*?)\];", (ROOT / "cad/robot.scad").read_text(), re.M | re.S).group(1)
+    assert [p for p in parts() if f'"{p}"' not in sheet] == []

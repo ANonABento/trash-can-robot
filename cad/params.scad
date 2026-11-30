@@ -99,7 +99,7 @@ caster_axle_d  = 4.4;  // M4 clearance, wheel spins on the bolt
 pivot_bolt_d   = 8.4;  // M8 clearance = 608 bore
 brg_od         = 22;   // 608 bearing / bushing
 brg_t          = 7;
-caster_lift    = 1;    // caster sits this much high so the drive wheels keep traction
+caster_lift    = 0.4;  // caster sits this much high so the drive wheels keep traction
 
 // ---------- Front skids: stop the can tipping forward on hard braking ----------
 skid_gap     = 8;     // floor clearance; 0 = no skids
@@ -129,9 +129,22 @@ cam_from_edge = 9;       // lens tip behind the board edge: the board must stay 
 bank         = [104, 70, 29]; // [LISTING] INIU P512 "smallest" 20000mAh (B0FX7T4H7D) — L, W, H
 bank_y       = 45;
 
+// ---------- Power holders ----------
+pd_trig      = [25, 12, 1.6]; // [DEFAULT] USB-C PD trigger board: L, W, PCB thickness (USB-C end overhangs the clip)
+pd_under     = 2;     // room under the PCB for solder joints
+fuse_holder  = [38, 16, 11];  // [DEFAULT] inline blade (ATC) fuse holder body: L, W, H
+switch_d     = 20;    // [LISTING] 20 mm round snap-in rocker (KCD1 style), panel hole
+switch_panel = 2;     // panel thickness at the hole; snap-in rockers grip 1-2 mm
+holder_t     = 5;     // base plate of the clips; M3 nut trap in it
+snap_clr     = 0.3;   // per side, part in its clip
+
 // ---------- Board positions (underside, board center = origin, +y = front) ----------
 l298n_pos    = [0, -35];
 lm2596_pos   = [-75, -70];
+pd_trig_pos  = [80, -15];   // next to the bank's right end, behind the right motor
+fuse_pos     = [80, -40];   // right after the trigger
+switch_a     = -50;         // board-edge angle of the switch: rear right, between the side and rear can tabs
+switch_r     = 168;         // panel outer face this far from center; rocker sticks out under the edge
 
 // ---------- Fasteners / print ----------
 wood_screw_d = 3.8;   // clearance for #6 / 3.5mm screws into the board
@@ -151,7 +164,6 @@ board_r      = board_d / 2;
 wheel_r      = wheel_d / 2;
 // Axle sits far enough below the board that the wheel clears it: no slots to cut.
 axle_below   = wheel_r + 4;
-ride_h       = wheel_r + axle_below;            // floor to board underside
 wheel_cx     = board_r - edge_margin - wheel_w / 2;
 mbr_t        = 4;                                // motor bracket face plate, between gearbox and wheel
 wheel_gap    = 1;                                // plate to wheel hub
@@ -167,6 +179,11 @@ hub_wall_min = 4;     // plastic outside the nut trap / around the set screw (>=
 groove_d     = wheel_d - tire_groove;
 tire_id      = groove_d * (1 - tire_stretch);
 tire_od      = tire_id + 2 * tire_t;
+// Tire on the wheel: stretched radially by groove_d / tire_id (keeps its section, ~0.1 mm
+// over a thinning band). The axle sits at this rolling radius.
+tire_k       = tire_groove > 0 ? groove_d / tire_id : 1;
+wheel_tr     = tire_groove > 0 ? tire_k * tire_od / 2 : wheel_r;
+ride_h       = wheel_tr + axle_below;           // floor to board underside
 tire_w       = wheel_w - 2 * groove_edge - tire_groove / 2 - tire_fit_w;  // flat part of the seat
 hub_r        = max(9, ceil(hub_nut_y1 + hub_wall_min));            // 11 with defaults
 motor_total_l  = gearbox_l + motor_l + motor_tail_l;
@@ -176,7 +193,8 @@ caster_tire_groove = tire_groove;  // groove depth on the caster wheel; 0 = no g
 caster_groove_w  = caster_wheel_w - 4;                          // groove spans the wheel less a 2mm edge each side
 caster_tire_id   = (caster_wheel_d - caster_tire_groove) * (1 - tire_stretch);
 caster_tire_w    = caster_groove_w - tire_fit_w;
-caster_od        = caster_tire_groove > 0 ? caster_wheel_d - caster_tire_groove + 2 * tire_t : caster_wheel_d; // with tire on
+caster_tire_k    = caster_tire_groove > 0 ? (caster_wheel_d - caster_tire_groove) / caster_tire_id : 1;  // stretch onto the groove
+caster_od        = caster_tire_groove > 0 ? caster_tire_k * (caster_tire_id + 2 * tire_t) : caster_wheel_d; // with tire on
 caster_tr        = caster_od / 2;                               // rolling radius
 caster_plate_t   = brg_t + 1.5;                                  // fork top plate, bearing pocket + lip
 caster_plate_bot = caster_od + caster_lift + 3;                 // 3mm over the wheel
