@@ -12,6 +12,7 @@
 include <params.scad>
 
 part = "assembly";
+only = "";          // with part = "assembly": one placed part (see assembly_items)
 show_can = true;   // preview only
 
 // ---------------------------------------------------------------- helpers
@@ -694,24 +695,39 @@ for (p = [[cam_xu, cam_T, cam_W + fit + ledge],
         echo(str("WARNING: the camera cradle pokes past the board rim at x=", p[0], " — raise cam_from_edge"));
 echo(str("camera: lens ", round(cam_lens[2]), " mm under the board, ", cam_from_edge, " mm behind the edge"));
 
+// assembly(only = name) shows one placed part; these are its names, in assembly order.
+// Ghosts stand in for bought parts; tools/clash_check.py treats them as keep-outs only.
+function lr(s) = s < 0 ? "_l" : "_r";
+function sel(n) = is_undef($only) || $only == "" || $only == n;
+assembly_ghosts = ["motor_l", "motor_r", "bearing", "l298n", "lm2596", "bank", "camera", "can"];
+assembly_items = concat(["board"],
+    [for (s = [-1, 1], n = ["motor_bracket", "motor_cradle", "wheel", "tire"]) str(n, lr(s))],
+    ["caster_mount"], [for (i = [0:len(skid_pos) - 1]) if (skid_gap > 0) str("skid_", i)],
+    ["l298n_mount", "lm2596_mount", "cam_cradle", "bank_strap_0", "bank_strap_1", "pd_trigger_mount", "fuse_clip", "switch_mount"],
+    [for (i = [0:len(tab_list) - 1]) str("can_tab_", i)],
+    [for (i = [0:len(tab_list) - 1]) if (tab_list[i][3] != 0) str("tab_eye_", i)],
+    ["caster_fork", "caster_wheel"], caster_tire_groove > 0 ? ["caster_tire"] : [],
+    [for (g = assembly_ghosts) if (g != "can" || show_can) g]);
+
 module under_parts() {
     for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) {
-        hang(gearbox_face_x, drive_y) motor_bracket();
-        hang(cradle_x, drive_y) motor_cradle();
+        if (sel(str("motor_bracket", lr(s)))) hang(gearbox_face_x, drive_y) motor_bracket();
+        if (sel(str("motor_cradle", lr(s)))) hang(cradle_x, drive_y) motor_cradle();
     }
-    hang(0, caster_y) caster_mount();
-    if (skid_gap > 0) for (p = skid_pos) hang(p[0], p[1]) skid();
-    hang(l298n_pos[0], l298n_pos[1]) l298n_mount();
-    hang(lm2596_pos[0], lm2596_pos[1]) lm2596_mount();
-    hang(0, cam_y) cam_cradle();
-    for (x = [-bank[0] / 2 + 20, bank[0] / 2 - 20]) hang(x, bank_y) bank_strap();
-    hang(pd_trig_pos[0], pd_trig_pos[1]) pd_trigger_mount();
-    hang(fuse_pos[0], fuse_pos[1]) fuse_clip();
-    hang(switch_r * cos(switch_a), switch_r * sin(switch_a), switch_a) translate([-sw_wall, 0, 0]) switch_mount();
+    if (sel("caster_mount")) hang(0, caster_y) caster_mount();
+    if (skid_gap > 0) for (i = [0:len(skid_pos) - 1]) if (sel(str("skid_", i))) hang(skid_pos[i][0], skid_pos[i][1]) skid();
+    if (sel("l298n_mount")) hang(l298n_pos[0], l298n_pos[1]) l298n_mount();
+    if (sel("lm2596_mount")) hang(lm2596_pos[0], lm2596_pos[1]) lm2596_mount();
+    if (sel("cam_cradle")) hang(0, cam_y) cam_cradle();
+    for (i = [0, 1]) if (sel(str("bank_strap_", i))) hang([-bank[0] / 2 + 20, bank[0] / 2 - 20][i], bank_y) bank_strap();
+    if (sel("pd_trigger_mount")) hang(pd_trig_pos[0], pd_trig_pos[1]) pd_trigger_mount();
+    if (sel("fuse_clip")) hang(fuse_pos[0], fuse_pos[1]) fuse_clip();
+    if (sel("switch_mount")) hang(switch_r * cos(switch_a), switch_r * sin(switch_a), switch_a) translate([-sw_wall, 0, 0]) switch_mount();
 }
 
 module top_parts() {
-    for (t = tab_list) translate([t[0], t[1], ride_h + board_t]) rotate([0, 0, t[2]]) can_tab(t[3]);
+    for (i = [0:len(tab_list) - 1]) if (sel(str("can_tab_", i))) let(t = tab_list[i])
+        translate([t[0], t[1], ride_h + board_t]) rotate([0, 0, t[2]]) can_tab(t[3]);
 }
 
 module ghost_can() {
@@ -736,31 +752,39 @@ c_face  = "white";
 c_pupil = "black";
 c_can   = [0.6, 0.75, 0.9, 0.25];  // see-through ghost
 
-module assembly() {
-    color(c_board) translate([0, 0, ride_h]) linear_extrude(board_t) board_2d();
+module assembly(only = "") {
+    $only = only;
+    if (sel("board")) color(c_board) translate([0, 0, ride_h]) linear_extrude(board_t) board_2d();
     color(c_frame) under_parts();
     color(c_frame) top_parts();
 
     for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) {
-        translate([gearbox_face_x, drive_y, wheel_r]) color(c_drive) ghost_motor();
-        color(c_drive) translate([wheel_cx - wheel_w / 2, drive_y, wheel_r]) rotate([0, 90, 0]) { wheel(); color(c_tire) translate([0, 0, groove_edge + tire_fit_w / 2]) tire(); }
+        if (sel(str("motor", lr(s)))) translate([gearbox_face_x, drive_y, wheel_tr]) color(c_drive) ghost_motor();
+        color(c_drive) translate([wheel_cx - wheel_w / 2, drive_y, wheel_tr]) rotate([0, 90, 0]) {
+            if (sel(str("wheel", lr(s)))) wheel();
+            if (sel(str("tire", lr(s)))) color(c_tire) translate([0, 0, groove_edge + tire_fit_w / 2]) scale([tire_k, tire_k, 1]) tire();
+        }
     }
     // caster, trailing backward as it would driving forward
     translate([0, caster_y, caster_plate_bot + caster_plate_t]) {
-        color(c_frame) caster_fork();
-        translate([0, 0, -brg_t]) color(c_drive) ghost_bearing();
-        color(c_drive) translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl]) rotate([0, 90, 0]) { caster_wheel(); if (caster_tire_groove > 0) color(c_tire) translate([0, 0, caster_gap - 0.3 + (caster_wheel_w - caster_tire_w) / 2]) caster_tire(); }
+        if (sel("caster_fork")) color(c_frame) caster_fork();
+        if (sel("bearing")) translate([0, 0, -brg_t]) color(c_drive) ghost_bearing();
+        color(c_drive) translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl]) rotate([0, 90, 0]) {
+            if (sel("caster_wheel")) caster_wheel();
+            if (caster_tire_groove > 0 && sel("caster_tire")) color(c_tire) translate([0, 0, caster_gap - 0.3 + (caster_wheel_w - caster_tire_w) / 2]) scale([caster_tire_k, caster_tire_k, 1]) caster_tire();
+        }
     }
-    hang(l298n_pos[0], l298n_pos[1]) ghost_pcb(l298n, l298n_h, c_elec);
-    hang(lm2596_pos[0], lm2596_pos[1]) ghost_pcb(lm2596, lm2596_h, c_elec);
-    color(c_elec) translate([-bank[0] / 2, bank_y - bank[1] / 2, ride_h - bank[2]]) cube(bank);
-    hang(0, cam_y) cam_place() {
+    if (sel("l298n")) hang(l298n_pos[0], l298n_pos[1]) ghost_pcb(l298n, l298n_h, c_elec);
+    if (sel("lm2596")) hang(lm2596_pos[0], lm2596_pos[1]) ghost_pcb(lm2596, lm2596_h, c_elec);
+    if (sel("bank")) color(c_elec) translate([-bank[0] / 2, bank_y - bank[1] / 2, ride_h - bank[2]]) cube(bank);
+    if (sel("camera")) hang(0, cam_y) cam_place() {
         color(c_elec) translate([cam_xa + ant_l, 0, 0]) cube([cam_L - ant_l, cam_T, cam_W]);
         color(c_elec) translate([cam_xa, 0, ant_z0]) cube([ant_l, ant_t, ant_w]);
         color("black") translate([0, cam_T, cam_W / 2]) rotate([-90, 0, 0]) cylinder(d = 8, h = esp32_lens_proud);
     }
-    for (t = tab_list) if (t[3] != 0) translate([t[0], t[1], ride_h + board_t]) rotate([0, 0, t[2]]) tab_eye(t[3]);
-    if (show_can) color(c_can) ghost_can();
+    for (i = [0:len(tab_list) - 1]) let(t = tab_list[i]) if (t[3] != 0 && sel(str("tab_eye_", i)))
+        translate([t[0], t[1], ride_h + board_t]) rotate([0, 0, t[2]]) tab_eye(t[3]);
+    if (show_can && sel("can")) color(c_can) ghost_can();
 }
 
 module handle_2d() hull() for (s = [-1, 1]) translate([s * handle_half, handle_cy]) circle(d = handle_h);
@@ -871,7 +895,7 @@ module parts_sheet() {
     }
 }
 
-if (part == "assembly") assembly();
+if (part == "assembly") { echo(assembly_items = assembly_items); assembly(only); }
 else if (part == "parts_sheet") parts_sheet();
 else if (part == "drill_template") drill_template();
 else print_part(part);
