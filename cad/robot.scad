@@ -14,12 +14,21 @@ include <params.scad>
 part = "assembly";
 only = "";          // with part = "assembly": one placed part (see assembly_items)
 show_can = true;   // preview only
+install_view = ""; // with part = "assembly": one install step (see install_steps), finished parts grey
+install_grey = true; // false: leave the grey finished parts out (tools/clash_check.py frames the camera on that)
 
 // ---------------------------------------------------------------- helpers
 
 // Place a part whose local z=0 face bolts to the board underside, hanging down.
 module hang(x = 0, y = 0, rz = 0)
     translate([x, y, ride_h]) mirror([0, 0, 1]) rotate([0, 0, rz]) children();
+
+// color(), except under $grey (install views): finished parts turn grey, keeping any see-through alpha.
+grey_c = [0.72, 0.72, 0.72];
+module tint(c, a = 1) {
+    if (!is_undef($grey) && $grey) color(is_list(c) && len(c) == 4 ? concat(grey_c, c[3]) : grey_c, a) children();
+    else color(c, a) children();
+}
 
 // Chamfer the bed edges of a part in print orientation (z=0 on the bed), as
 // one-layer steps edge_chamfer deep. Only the outer outline is cut: holes and
@@ -531,8 +540,8 @@ module can_tab(eye = 0) {
 // Eye, pupil and washer where they sit on a tab (same frame), pupil sagged down.
 module tab_eye(eye) {
     mirror([0, eye < 0 ? 1 : 0, 0]) translate([stalk_x0 + stalk_t + eye_depth, eye_cy, eye_z]) rotate([0, -90, 0]) {
-        color(c_face) eye();
-        color(c_pupil) translate([-eye_travel, 0, -2.3]) {
+        tint(c_face) eye();
+        tint(c_pupil) translate([-eye_travel, 0, -2.3]) {
             cylinder(d = eye_pupil_d, h = 2);
             cylinder(r = eye_stem_r, h = 2 + eye_stem_l);
             translate([0, 0, 2 + eye_face_t + 0.6]) cylinder(r = eye_washer_r, h = eye_washer_t);
@@ -596,20 +605,20 @@ if (can_shape == "rect" && can_dp > can_dp_max) echo("WARNING: a can this deep c
 // ---------------------------------------------------------------- stand-ins for bought parts
 
 module ghost_motor() {   // shaft points +x, axis on x
-    color("silver") rotate([0, -90, 0]) {
+    tint("silver") rotate([0, -90, 0]) {
         translate([0, 0, 0]) cylinder(d = gearbox_d, h = gearbox_l);
         translate([0, 0, gearbox_l]) cylinder(d = motor_d, h = motor_l + motor_tail_l);
     }
-    color("dimgray") translate([0, shaft_offset, 0]) rotate([0, 90, 0]) cylinder(d = shaft_d, h = shaft_l);
+    tint("dimgray") translate([0, shaft_offset, 0]) rotate([0, 90, 0]) cylinder(d = shaft_d, h = shaft_l);
 }
 
 module ghost_pcb(size, h, c) {
-    color(c) translate([-size[0] / 2, -size[1] / 2, 3 + standoff_h]) cube([size[0], size[1], 1.6]);
-    color("black", 0.6) translate([-size[0] / 4, -size[1] / 4, 4.6 + standoff_h]) cube([size[0] / 2, size[1] / 2, h - 1.6]);
+    tint(c) translate([-size[0] / 2, -size[1] / 2, 3 + standoff_h]) cube([size[0], size[1], 1.6]);
+    tint("black", 0.6) translate([-size[0] / 4, -size[1] / 4, 4.6 + standoff_h]) cube([size[0] / 2, size[1] / 2, h - 1.6]);
 }
 
 module ghost_bearing() {   // 608, same frame as the bushing
-    color("silver") difference() {
+    tint("silver") difference() {
         cylinder(d = brg_od, h = brg_t);
         translate([0, 0, -1]) cylinder(d = 8, h = brg_t + 2);
     }
@@ -699,7 +708,7 @@ echo(str("camera: lens ", round(cam_lens[2]), " mm under the board, ", cam_from_
 // Ghosts stand in for bought parts; tools/clash_check.py treats them as keep-outs only.
 function lr(s) = s < 0 ? "_l" : "_r";
 function sel(n) = is_undef($only) || $only == "" || $only == n;
-assembly_ghosts = ["motor_l", "motor_r", "bearing", "l298n", "lm2596", "bank", "camera", "can"];
+assembly_ghosts = ["motor_l", "motor_r", "bearing", "m8_pivot", "m4_axle", "l298n", "lm2596", "bank", "camera", "can"];
 assembly_items = concat(["board"],
     [for (s = [-1, 1], n = ["motor_bracket", "motor_cradle", "wheel", "tire"]) str(n, lr(s))],
     ["caster_mount"], [for (i = [0:len(skid_pos) - 1]) if (skid_gap > 0) str("skid_", i)],
@@ -754,37 +763,62 @@ c_can   = [0.6, 0.75, 0.9, 0.25];  // see-through ghost
 
 module assembly(only = "") {
     $only = only;
-    if (sel("board")) color(c_board) translate([0, 0, ride_h]) linear_extrude(board_t) board_2d();
-    color(c_frame) under_parts();
-    color(c_frame) top_parts();
+    e = is_undef($explode) ? 0 : $explode;   // install view: caster pulled apart
+    if (sel("board")) tint(c_board) translate([0, 0, ride_h]) linear_extrude(board_t) board_2d();
+    tint(c_frame) under_parts();
+    tint(c_frame) top_parts();
 
     for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) {
-        if (sel(str("motor", lr(s)))) translate([gearbox_face_x, drive_y, wheel_tr]) color(c_drive) ghost_motor();
-        color(c_drive) translate([wheel_cx - wheel_w / 2, drive_y, wheel_tr]) rotate([0, 90, 0]) {
+        if (sel(str("motor", lr(s)))) translate([gearbox_face_x, drive_y, wheel_tr]) tint(c_drive) ghost_motor();
+        tint(c_drive) translate([wheel_cx - wheel_w / 2, drive_y, wheel_tr]) rotate([0, 90, 0]) {
             if (sel(str("wheel", lr(s)))) wheel();
-            if (sel(str("tire", lr(s)))) color(c_tire) translate([0, 0, groove_edge + tire_fit_w / 2]) scale([tire_k, tire_k, 1]) tire();
+            if (sel(str("tire", lr(s)))) tint(c_tire) translate([0, 0, groove_edge + tire_fit_w / 2]) scale([tire_k, tire_k, 1]) tire();
         }
     }
     // caster, trailing backward as it would driving forward
     translate([0, caster_y, caster_plate_bot + caster_plate_t]) {
-        if (sel("caster_fork")) color(c_frame) caster_fork();
-        if (sel("bearing")) translate([0, 0, -brg_t]) color(c_drive) ghost_bearing();
-        color(c_drive) translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl]) rotate([0, 90, 0]) {
+        if (sel("caster_fork")) tint(c_frame) caster_fork();
+        if (sel("bearing")) translate([0, 0, -brg_t + 18 * e]) tint(c_drive) ghost_bearing();
+        if (sel("m8_pivot")) translate([0, 0, -caster_plate_t - 4 + 45 * e]) tint("silver") cylinder(d = 8, h = caster_plate_t + caster_mount_h + 2, $fn = 24);
+        tint(c_drive) translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl - 35 * e]) rotate([0, 90, 0]) {
+            if (sel("m4_axle")) tint("silver") translate([0, 0, caster_gap + caster_wheel_w / 2 - 20 - 45 * e]) cylinder(d = 4, h = 40, $fn = 16);
             if (sel("caster_wheel")) caster_wheel();
-            if (caster_tire_groove > 0 && sel("caster_tire")) color(c_tire) translate([0, 0, caster_gap - 0.3 + (caster_wheel_w - caster_tire_w) / 2]) scale([caster_tire_k, caster_tire_k, 1]) caster_tire();
+            if (caster_tire_groove > 0 && sel("caster_tire")) tint(c_tire) translate([0, 0, 30 * e + caster_gap - 0.3 + (caster_wheel_w - caster_tire_w) / 2]) scale([caster_tire_k, caster_tire_k, 1]) caster_tire();
         }
     }
     if (sel("l298n")) hang(l298n_pos[0], l298n_pos[1]) ghost_pcb(l298n, l298n_h, c_elec);
     if (sel("lm2596")) hang(lm2596_pos[0], lm2596_pos[1]) ghost_pcb(lm2596, lm2596_h, c_elec);
-    if (sel("bank")) color(c_elec) translate([-bank[0] / 2, bank_y - bank[1] / 2, ride_h - bank[2]]) cube(bank);
+    if (sel("bank")) tint(c_elec) translate([-bank[0] / 2, bank_y - bank[1] / 2, ride_h - bank[2]]) cube(bank);
     if (sel("camera")) hang(0, cam_y) cam_place() {
-        color(c_elec) translate([cam_xa + ant_l, 0, 0]) cube([cam_L - ant_l, cam_T, cam_W]);
-        color(c_elec) translate([cam_xa, 0, ant_z0]) cube([ant_l, ant_t, ant_w]);
-        color("black") translate([0, cam_T, cam_W / 2]) rotate([-90, 0, 0]) cylinder(d = 8, h = esp32_lens_proud);
+        tint(c_elec) translate([cam_xa + ant_l, 0, 0]) cube([cam_L - ant_l, cam_T, cam_W]);
+        tint(c_elec) translate([cam_xa, 0, ant_z0]) cube([ant_l, ant_t, ant_w]);
+        tint("black") translate([0, cam_T, cam_W / 2]) rotate([-90, 0, 0]) cylinder(d = 8, h = esp32_lens_proud);
     }
     for (i = [0:len(tab_list) - 1]) let(t = tab_list[i]) if (t[3] != 0 && sel(str("tab_eye_", i)))
         translate([t[0], t[1], ride_h + board_t]) rotate([0, 0, t[2]]) tab_eye(t[3]);
-    if (show_can && sel("can")) color(c_can) ghost_can();
+    if (show_can && sel("can")) tint(c_can) ghost_can();
+}
+
+// Install steps, in build order: the placed parts (assembly_items) each one adds.
+install_steps = [
+    ["wheels", ["motor_l", "motor_r", "wheel_l", "wheel_r", "tire_l", "tire_r"]],
+    ["motor_mounts", ["motor_bracket_l", "motor_bracket_r", "motor_cradle_l", "motor_cradle_r"]],
+    ["caster", ["caster_mount", "m8_pivot", "caster_fork", "bearing", "caster_wheel", "caster_tire", "m4_axle"]],
+    ["skids", [for (i = [0:len(skid_pos) - 1]) str("skid_", i)]],
+    ["electronics", ["l298n_mount", "l298n", "lm2596_mount", "lm2596", "pd_trigger_mount", "fuse_clip", "switch_mount"]],
+    ["bank_strap", ["bank_strap_0", "bank_strap_1", "bank"]],
+    ["camera", ["cam_cradle", "camera"]],
+    ["can", concat([for (i = [0:len(tab_list) - 1]) str("can_tab_", i)], ["can"])],
+    ["eyes", [for (i = [0:len(tab_list) - 1]) if (tab_list[i][3] != 0) str("tab_eye_", i)]],   // shelved: render with eyes = true
+];
+function install_parts(step) = [for (s = install_steps) if (s[0] == step) s[1]][0];
+
+// The finished robot in grey with one step's parts in color; the caster step is exploded.
+module install_view(step) {
+    hi = install_parts(step);
+    assert(!is_undef(hi), str("unknown install step ", step));
+    for (n = assembly_items) let(g = len([for (h = hi) if (h == n) 1]) == 0)
+        if (install_grey || !g) let($grey = g, $explode = step == "caster" ? 1 : 0) assembly(n);
 }
 
 module handle_2d() hull() for (s = [-1, 1]) translate([s * handle_half, handle_cy]) circle(d = handle_h);
@@ -895,7 +929,11 @@ module parts_sheet() {
     }
 }
 
-if (part == "assembly") { echo(assembly_items = assembly_items); assembly(only); }
+if (part == "assembly") {
+    echo(assembly_items = assembly_items);
+    echo(install_names = [for (s = install_steps) s[0]]);
+    if (install_view != "") install_view(install_view); else assembly(only);
+}
 else if (part == "parts_sheet") parts_sheet();
 else if (part == "drill_template") drill_template();
 else print_part(part);

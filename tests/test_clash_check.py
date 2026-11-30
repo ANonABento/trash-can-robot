@@ -13,6 +13,7 @@ def test_parse_items():
     assert cc.parse_items('ECHO: assembly_items = ["board", "wheel_l"]\n') == ["board", "wheel_l"]
     with pytest.raises(RuntimeError):
         cc.parse_items("ECHO: nothing")
+    assert cc.parse_items('ECHO: install_names = ["wheels", "eyes"]\n', "install_names") == ["wheels", "eyes"]
 
 
 def test_ghosts_are_keep_outs_only():

@@ -31,7 +31,9 @@ MacBook Air (M5, 24GB)                    ESP32-S3-WROOM (N16R8)
 
 ## Wiring
 
-Full power and pin wiring: [docs/wiring.md](docs/wiring.md). Print settings per part: [docs/print.md](docs/print.md). Parts to buy and fasteners: [docs/bom.md](docs/bom.md).
+Full power and pin wiring: [docs/wiring.md](docs/wiring.md). Print settings per part: [docs/print.md](docs/print.md). Parts to buy and fasteners: [docs/bom.md](docs/bom.md). Step-by-step assembly with pictures: [docs/assembly.md](docs/assembly.md).
+
+![Robot assembly, colored by part group](docs/img/assembly.png)
 
 ## Getting the STLs
 
