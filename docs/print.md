@@ -7,7 +7,7 @@
 3. Wheels and tires: [`wheel`](../stl/wheel.stl) in PLA and [`tire`](../stl/tire.stl) in TPU. Print the TPU slowly.
 4. Drive parts: [`motor_bracket`](../stl/motor_bracket.stl), [`motor_cradle`](../stl/motor_cradle.stl), [`caster_mount`](../stl/caster_mount.stl), [`caster_fork`](../stl/caster_fork.stl), [`caster_wheel`](../stl/caster_wheel.stl), [`caster_bushing`](../stl/caster_bushing.stl), [`skid`](../stl/skid.stl).
 5. Electronics mounts: [`l298n_mount`](../stl/l298n_mount.stl), [`lm2596_mount`](../stl/lm2596_mount.stl), [`cam_cradle`](../stl/cam_cradle.stl), [`bank_strap`](../stl/bank_strap.stl).
-6. Can and face parts: [`can_tab`](../stl/can_tab.stl), [`eye_tab`](../stl/eye_tab.stl), [`eye`](../stl/eye.stl), [`eye_pupil`](../stl/eye_pupil.stl).
+6. Can parts: [`can_tab`](../stl/can_tab.stl).
 7. Weigh the parts as they come off the printer and write the total into [docs/wheel_loads.md](wheel_loads.md).
 
 Parts come from `cad/render.sh` (`PARTS`); ready-made STLs are committed in `stl/` (linked above), already in print orientation; `./cad/render.sh --release` rebuilds them after a `cad/params.scad` change. Defaults: PETG, 0.2 mm layers, 0.4 mm nozzle. Print the fit tests first and adjust `cad/params.scad` before printing full parts.
@@ -41,9 +41,16 @@ Print these first, at the settings of the part they stand in for.
 | <a id="cam_cradle"></a>[cam_cradle](../stl/cam_cradle.stl) | 1 | On its back (as exported) | 30% | 3 | |
 | <a id="bank_strap"></a>[bank_strap](../stl/bank_strap.stl) | 2 | On its side (as exported) | 30% | 3 | |
 | <a id="can_tab"></a>[can_tab](../stl/can_tab.stl) | 4 | Flat on bed | 40% | 4 | Tabs without an eye stalk |
+| **Total** | **24** | | | | |
+
+## Shelved (eyes = false)
+
+The eyes are off (`eyes = false` in `cad/params.scad`), so skip these for now. The STLs stay in `stl/` for when the eyes come back.
+
+| Part | Count | Orientation | Infill | Walls | Notes |
+|---|---|---|---|---|---|
 | <a id="eye_tab"></a>[eye_tab](../stl/eye_tab.stl) | 2 | Flat on bed | 40% | 4 | Front tabs with eye stalk |
 | <a id="eye"></a>[eye](../stl/eye.stl) | 2 | Face down | 15% | 2 | White |
 | <a id="eye_pupil"></a>[eye_pupil](../stl/eye_pupil.stl) | 2 | Disc down | 100% | 2 | Black; press washer on |
-| **Total** | **30** | | | | |
 
 No supports are needed in the exported orientations.

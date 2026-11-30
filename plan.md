@@ -49,3 +49,8 @@
 - Done: CI job `repo` failed only on test_stl_up_to_date — Task 9 changed cad/params.scad and cad/robot.scad without re-rendering. Ran `./cad/render.sh --release` (OpenSCAD 2021.01, same as manifest) to refresh stl/ and stl/manifest.json.
 - Left: nothing for CI. 
 - Surprise: Task 9 also committed cad/trash-can-robot.bundle (1.3 MB, looks accidental); left as-is since this task is CI-only — remove it in a follow-up.
+
+## Task 1 handoff (parts list sync, trashcan-assembly plan)
+- Done: `print_parts` in cad/robot.scad now has tire, wheel_coupon and caster_tire. docs/print.md: eye, eye_pupil, eye_tab moved out of Final parts (total 30 -> 24) and step 6 into "## Shelved (eyes = false)". tests/test_repo.py: every PARTS entry is in `print_parts`; Test prints and Shelved parts never appear in Final parts; shelved parts are not in Print order.
+- Left: caster_tire has a module but is not in PARTS (no STL, no print.md row); adding it needs a `./cad/render.sh --release` with OpenSCAD. can_tab count (4) may need to be 6 now that eye_tab is shelved.
+- Surprises: editing robot.scad stales the manifest hash. print_parts only feeds parts_sheet, so the STLs did not change; I updated only the sha256 in stl/manifest.json (no OpenSCAD in the sandbox).

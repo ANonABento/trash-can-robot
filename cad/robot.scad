@@ -725,8 +725,8 @@ module drill_template() {
 
 // ---------------------------------------------------------------- print orientation
 
-print_parts = ["motor_bracket", "motor_cradle", "wheel", "caster_mount", "caster_fork",
-               "caster_wheel", "caster_bushing", "skid", "l298n_mount",
+print_parts = ["motor_bracket", "motor_cradle", "wheel", "tire", "wheel_coupon", "caster_mount", "caster_fork",
+               "caster_wheel", "caster_tire", "caster_bushing", "skid", "l298n_mount",
                "lm2596_mount", "cam_cradle", "cam_fit_test", "bank_strap", "can_tab", "eye_tab", "eye", "eye_pupil", "shaft_fit_test", "gb_fit_test"];
 
 
