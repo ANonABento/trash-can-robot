@@ -4,7 +4,7 @@ Written by `python tools/clash_check.py` from `assembly()` in cad/robot.scad. Di
 
 ## Clashes
 
-Every pair of placed parts, overlap over 1 mm³ fails. Ghosts (bought parts: bank, bearing, camera, can, l298n, lm2596, motor_l, motor_r) are skipped, except the can against the can tabs.
+Every pair of placed parts, overlap over 1 mm³ fails. Ghosts (bought parts: bank, bearing, camera, can, l298n, lm2596, m4_axle, m8_pivot, motor_l, motor_r) are skipped, except the can against the can tabs.
 
 None.
 
@@ -24,6 +24,8 @@ All 3 must reach z = 0 within 0.5 mm.
 | caster | caster_tire | 0.40 | yes |
 
 ## Views
+
+Install close-ups per step: [assembly.md](assembly.md).
 
 ![front](img/assembly_front.png)
 ![side](img/assembly_side.png)
