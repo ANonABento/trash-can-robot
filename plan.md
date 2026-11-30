@@ -60,3 +60,10 @@
 - Fixes: the tires were placed relaxed, so each overlapped its groove (2354 mm³ drive, 762 mm³ caster) and the drive axle sat at wheel_r, not the tire's rolling radius. Now the assembly scales tires by tire_k / caster_tire_k onto the groove, the axle is at `wheel_tr` (ride_h +1.06 mm), caster_od uses the stretched tire, and caster_lift 1 -> 0.4 mm so the caster counts as touching. Re-rendered stl/ with `--release` (this also added the missing fuse_clip, pd_trigger_mount, switch_mount STLs from Task 2).
 - Left: no bolts are modelled, so the "bolt through its own hole" allowance (ALLOWED) is empty; ghost motors/PCBs are not checked against their mounts. PNGs need a display: `xvfb-run -a` on headless Linux.
 - Surprises: caster_lift = 1 conflicted with the 0.5 mm floor rule; trimesh + manifold3d added to requirements.txt.
+
+
+## Task 4 handoff (BOM)
+- Done: docs/bom.md (bought items, fasteners per part, totals), README link, test that every Mx size in robot.scad is in bom.md.
+- Left: real lengths for wood screws, M4 can-tab bolts and M2.5 cam screws need the echo values from an OpenSCAD run (no OpenSCAD in the sandbox).
+- Surprises: params say the HDPE board is too thin for wood screws, yet 14 `screw_hole`s remain; BOM offers M3 bolt + nut there as an alternative.
+- Also fixed: Task 2 added pd_trigger_mount, fuse_clip, switch_mount to PARTS but not docs/print.md (3 tests failed); added them to Print order and Final parts.

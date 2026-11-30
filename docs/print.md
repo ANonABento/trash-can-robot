@@ -6,7 +6,7 @@
 2. Wheel test piece: [`wheel_coupon`](../stl/wheel_coupon.stl). Do the hanging-weight test in [docs/wheel_test.md](wheel_test.md), and only go on if it passes.
 3. Wheels and tires: [`wheel`](../stl/wheel.stl) in PLA and [`tire`](../stl/tire.stl) in TPU. Print the TPU slowly.
 4. Drive parts: [`motor_bracket`](../stl/motor_bracket.stl), [`motor_cradle`](../stl/motor_cradle.stl), [`caster_mount`](../stl/caster_mount.stl), [`caster_fork`](../stl/caster_fork.stl), [`caster_wheel`](../stl/caster_wheel.stl), [`caster_bushing`](../stl/caster_bushing.stl), [`skid`](../stl/skid.stl).
-5. Electronics mounts: [`l298n_mount`](../stl/l298n_mount.stl), [`lm2596_mount`](../stl/lm2596_mount.stl), [`cam_cradle`](../stl/cam_cradle.stl), [`bank_strap`](../stl/bank_strap.stl).
+5. Electronics mounts: [`l298n_mount`](../stl/l298n_mount.stl), [`lm2596_mount`](../stl/lm2596_mount.stl), [`cam_cradle`](../stl/cam_cradle.stl), [`bank_strap`](../stl/bank_strap.stl), and the power holders [`pd_trigger_mount`](../stl/pd_trigger_mount.stl), [`fuse_clip`](../stl/fuse_clip.stl), [`switch_mount`](../stl/switch_mount.stl).
 6. Can parts: [`can_tab`](../stl/can_tab.stl).
 7. Weigh the parts as they come off the printer and write the total into [docs/wheel_loads.md](wheel_loads.md).
 
@@ -40,8 +40,11 @@ Print these first, at the settings of the part they stand in for.
 | <a id="lm2596_mount"></a>[lm2596_mount](../stl/lm2596_mount.stl) | 1 | Base on bed | 20% | 3 | |
 | <a id="cam_cradle"></a>[cam_cradle](../stl/cam_cradle.stl) | 1 | On its back (as exported) | 30% | 3 | |
 | <a id="bank_strap"></a>[bank_strap](../stl/bank_strap.stl) | 2 | On its side (as exported) | 30% | 3 | |
+| <a id="pd_trigger_mount"></a>[pd_trigger_mount](../stl/pd_trigger_mount.stl) | 1 | Plate on bed | 30% | 3 | PD trigger snaps in; 2x M3 to the board |
+| <a id="fuse_clip"></a>[fuse_clip](../stl/fuse_clip.stl) | 1 | Plate on bed | 30% | 3 | Fuse holder snaps in; 2x M3 to the board |
+| <a id="switch_mount"></a>[switch_mount](../stl/switch_mount.stl) | 1 | Wall down (as exported) | 30% | 3 | Rocker switch through the wall; 2x M3 to the board |
 | <a id="can_tab"></a>[can_tab](../stl/can_tab.stl) | 4 | Flat on bed | 40% | 4 | Tabs without an eye stalk |
-| **Total** | **24** | | | | |
+| **Total** | **27** | | | | |
 
 ## Shelved (eyes = false)
 

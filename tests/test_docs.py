@@ -20,4 +20,11 @@ def test_print_lists_every_part():
 
 def test_readme_links_docs():
     readme = (ROOT / "README.md").read_text()
-    assert "docs/wiring.md" in readme and "docs/print.md" in readme
+    assert "docs/wiring.md" in readme and "docs/print.md" in readme and "docs/bom.md" in readme
+
+
+def test_bom_lists_every_metric_size():
+    sizes = set(re.findall(r"\bM(\d+(?:\.\d+)?)\b", (ROOT / "cad/robot.scad").read_text()))
+    bom = (ROOT / "docs/bom.md").read_text()
+    assert sizes
+    assert [s for s in sorted(sizes) if not re.search(rf"\bM{re.escape(s)}\b", bom)] == []
