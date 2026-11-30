@@ -7,6 +7,7 @@
   "caster_mount": {"sha256": "0c8f805bef1c8df4f67329fb4426d7218efbc95ae2721f8b977b607258bf8115", "openscad": "2021.01"},
   "caster_fork": {"sha256": "0c8f805bef1c8df4f67329fb4426d7218efbc95ae2721f8b977b607258bf8115", "openscad": "2021.01"},
   "caster_wheel": {"sha256": "0c8f805bef1c8df4f67329fb4426d7218efbc95ae2721f8b977b607258bf8115", "openscad": "2021.01"},
+  "caster_tire": {"sha256": "0c8f805bef1c8df4f67329fb4426d7218efbc95ae2721f8b977b607258bf8115", "openscad": "2021.01"},
   "caster_bushing": {"sha256": "0c8f805bef1c8df4f67329fb4426d7218efbc95ae2721f8b977b607258bf8115", "openscad": "2021.01"},
   "skid": {"sha256": "0c8f805bef1c8df4f67329fb4426d7218efbc95ae2721f8b977b607258bf8115", "openscad": "2021.01"},
   "l298n_mount": {"sha256": "0c8f805bef1c8df4f67329fb4426d7218efbc95ae2721f8b977b607258bf8115", "openscad": "2021.01"},

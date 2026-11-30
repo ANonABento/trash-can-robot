@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 
 OPENSCAD="${OPENSCAD:-$HOME/Applications/OpenSCAD.app/Contents/MacOS/OpenSCAD}"
 [ -x "$OPENSCAD" ] || OPENSCAD="$(command -v openscad)"
-PARTS=(motor_bracket motor_cradle wheel tire wheel_coupon caster_mount caster_fork caster_wheel caster_bushing skid l298n_mount lm2596_mount cam_cradle cam_fit_test bank_strap pd_trigger_mount fuse_clip switch_mount can_tab eye_tab eye eye_pupil shaft_fit_test gb_fit_test)
+PARTS=(motor_bracket motor_cradle wheel tire wheel_coupon caster_mount caster_fork caster_wheel caster_tire caster_bushing skid l298n_mount lm2596_mount cam_cradle cam_fit_test bank_strap pd_trigger_mount fuse_clip switch_mount can_tab eye_tab eye eye_pupil shaft_fit_test gb_fit_test)
 COMMON=(--colorscheme=Tomorrow)
 # manifold is much faster but only exists in newer OpenSCAD builds
 if "$OPENSCAD" --help 2>&1 | grep -q -- --backend; then COMMON+=(--backend=manifold); fi

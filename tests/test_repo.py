@@ -93,7 +93,7 @@ def test_print_tables_split_parts():
     assert sorted(tests + final + shelved) == sorted(parts())
     assert [p for p in tests + shelved if p in final] == []
     assert sorted(shelved) == ["eye", "eye_pupil", "eye_tab"]
-    assert sorted(tests) == ["gb_fit_test", "shaft_fit_test", "wheel_coupon"]
+    assert sorted(tests) == ["cam_fit_test", "gb_fit_test", "shaft_fit_test", "wheel_coupon"]
     assert "(wheel_test.md)" in section(doc, "Test prints")
 
 
