@@ -1,7 +1,7 @@
 // Trash Can Robot — parametric chassis parts.
 // All dimensions come from params.scad. Pick what to render with -D 'part="..."':
 //   assembly (default), motor_bracket, motor_cradle, wheel, caster_mount, caster_fork,
-//   caster_wheel, caster_bushing, skid, l298n_mount, lm2596_mount, cam_cradle, cam_fit_test,
+//   caster_wheel, caster_tire, caster_bushing, skid, l298n_mount, lm2596_mount, cam_cradle, cam_fit_test,
 //   bank_strap, can_tab, eye_tab, eye, eye_pupil, drill_template (2D, export SVG)
 // Printable parts are modelled in print orientation. The assembly places them.
 //
@@ -241,7 +241,7 @@ module caster_mount() {
 }
 
 // Fork frame: pivot on the z axis, z=0 = plate top, wheel axle at y=-trail below.
-caster_axle_zl = caster_wr + caster_lift - (caster_plate_bot + caster_plate_t);
+caster_axle_zl = caster_tr + caster_lift - (caster_plate_bot + caster_plate_t);
 
 module caster_fork() {
     bw = 20;   // leg width along y
@@ -272,11 +272,20 @@ module caster_wheel() {
         }
         cylinder(d = caster_axle_d + fit, h = 3 * caster_wheel_w, center = true);
         for (a = [0:60:359]) rotate([0, 0, a]) translate([caster_wr * 0.55, 0, -1]) cylinder(d = caster_wr * 0.45, h = caster_wheel_w + 2);
-        if (tire_groove > 0)
-            translate([0, 0, 2]) difference() {
-                cylinder(r = caster_wr + 1, h = caster_wheel_w - 4);
-                translate([0, 0, -1]) cylinder(r = caster_wr - tire_groove / 2, h = caster_wheel_w);
+        if (caster_tire_groove > 0)
+            translate([0, 0, (caster_wheel_w - caster_groove_w) / 2]) difference() {
+                cylinder(r = caster_wr + 1, h = caster_groove_w);
+                translate([0, 0, -1]) cylinder(r = caster_wr - caster_tire_groove / 2, h = caster_groove_w + 2);
             }
+    }
+}
+
+// TPU band for the caster groove. Plain band (the fork legs stop it walking off).
+// Print flat face down.
+module caster_tire() {
+    difference() {
+        cylinder(d = caster_tire_id + 2 * tire_t, h = caster_tire_w);
+        translate([0, 0, -1]) cylinder(d = caster_tire_id, h = caster_tire_w + 2);
     }
 }
 
@@ -561,8 +570,8 @@ if (eye_pupil_d / 2 < eye_hole_r + eye_travel) echo("WARNING: pupil too small, t
 if (eye_r - eye_cav_r < 5) echo("WARNING: eye rim too thin for the M3s — raise eye_d or lower eye_travel");
 
 // Swivel caster: the fork must clear the pivot nut, and stay on the board as it swings.
-caster_swing_r = norm([caster_trail + caster_wr, caster_fw / 2]);
-nut_clear = (caster_plate_bot - 12) - (caster_wr + caster_lift + sqrt(max(0, caster_wr ^ 2 - caster_trail ^ 2)));
+caster_swing_r = norm([caster_trail + caster_tr, caster_fw / 2]);
+nut_clear = (caster_plate_bot - 12) - (caster_tr + caster_lift + sqrt(max(0, caster_tr ^ 2 - caster_trail ^ 2)));
 echo(str("caster: mount ", caster_mount_h, " mm tall, swings to ", round(norm([0, caster_y]) + caster_swing_r),
     " of ", board_r, " mm radius; M8 nut clears the wheel by ", round(nut_clear), " mm"));
 if (nut_clear < 2) echo("WARNING: caster wheel hits the pivot nut — raise caster_trail");
@@ -673,7 +682,7 @@ module assembly() {
     translate([0, caster_y, caster_plate_bot + caster_plate_t]) {
         color(c_frame) caster_fork();
         translate([0, 0, -brg_t]) color(c_drive) ghost_bearing();
-        color(c_drive) translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl]) rotate([0, 90, 0]) caster_wheel();
+        color(c_drive) translate([-caster_wheel_w / 2 - caster_gap, -caster_trail, caster_axle_zl]) rotate([0, 90, 0]) { caster_wheel(); if (caster_tire_groove > 0) color(c_tire) translate([0, 0, caster_gap - 0.3 + (caster_wheel_w - caster_tire_w) / 2]) caster_tire(); }
     }
     hang(l298n_pos[0], l298n_pos[1]) ghost_pcb(l298n, l298n_h, c_elec);
     hang(lm2596_pos[0], lm2596_pos[1]) ghost_pcb(lm2596, lm2596_h, c_elec);
@@ -766,6 +775,7 @@ module print_raw(p) {
     else if (p == "caster_mount") caster_mount();                          // flange down
     else if (p == "caster_fork") rotate([180, 0, 0]) caster_fork();       // plate down, legs up
     else if (p == "caster_wheel") caster_wheel();
+    else if (p == "caster_tire") caster_tire();
     else if (p == "caster_bushing") caster_bushing();
     else if (p == "skid") skid();
     else if (p == "l298n_mount") l298n_mount();

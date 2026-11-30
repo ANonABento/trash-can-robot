@@ -171,8 +171,14 @@ tire_w       = wheel_w - 2 * groove_edge - tire_groove / 2 - tire_fit_w;  // fla
 hub_r        = max(9, ceil(hub_nut_y1 + hub_wall_min));            // 11 with defaults
 motor_total_l  = gearbox_l + motor_l + motor_tail_l;
 handle_cy    = -(board_r - handle_from_edge - handle_h / 2);
-caster_wr    = caster_wheel_d / 2;
+caster_wr    = caster_wheel_d / 2;                            // PLA wheel rim
+caster_tire_groove = tire_groove;  // groove depth on the caster wheel; 0 = no groove, full-width solid PLA tread (no tire)
+caster_groove_w  = caster_wheel_w - 4;                          // groove spans the wheel less a 2mm edge each side
+caster_tire_id   = (caster_wheel_d - caster_tire_groove) * (1 - tire_stretch);
+caster_tire_w    = caster_groove_w - tire_fit_w;
+caster_od        = caster_tire_groove > 0 ? caster_wheel_d - caster_tire_groove + 2 * tire_t : caster_wheel_d; // with tire on
+caster_tr        = caster_od / 2;                               // rolling radius
 caster_plate_t   = brg_t + 1.5;                                  // fork top plate, bearing pocket + lip
-caster_plate_bot = caster_wheel_d + caster_lift + 3;              // 3mm over the wheel
+caster_plate_bot = caster_od + caster_lift + 3;                 // 3mm over the wheel
 caster_mount_h   = ride_h - caster_plate_bot - caster_plate_t - 1; // 1mm collar gap
 rear_tab_x   = handle_w / 2 + handle_keepout + tab_w / 2;   // rear pair flanks the handle hole
