@@ -67,3 +67,8 @@
 - Left: real lengths for wood screws, M4 can-tab bolts and M2.5 cam screws need the echo values from an OpenSCAD run (no OpenSCAD in the sandbox).
 - Surprises: params say the HDPE board is too thin for wood screws, yet 14 `screw_hole`s remain; BOM offers M3 bolt + nut there as an alternative.
 - Also fixed: Task 2 added pd_trigger_mount, fuse_clip, switch_mount to PARTS but not docs/print.md (3 tests failed); added them to Print order and Final parts.
+
+## Task 6 handoff (CI fixes, round 1, trashcan-assembly plan)
+- Done: CI job `repo` (tests/test_repo.py + tests/test_docs.py) had 5 failures. Task 5 wrote its edits to cad/print.md and cad/test_repo.py instead of docs/print.md and tests/test_repo.py (a .py in cad/ also tripped test_cad_scripts_only_render_sh). Moved both over the old files and rendered the missing stl/caster_tire.stl (OpenSCAD 2021.01) plus its manifest entry (source hash unchanged; render.sh is not hashed).
+- Left: nothing for CI.
+- Surprises: Task 5's print.md also moves cam_fit_test into Test prints and sets defaults to PLA; kept as Task 5 wrote it.
