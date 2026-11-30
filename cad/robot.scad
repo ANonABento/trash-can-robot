@@ -2,7 +2,7 @@
 // All dimensions come from params.scad. Pick what to render with -D 'part="..."':
 //   assembly (default), motor_bracket, motor_cradle, wheel, caster_mount, caster_fork,
 //   caster_wheel, caster_tire, caster_bushing, skid, l298n_mount, lm2596_mount, cam_cradle, cam_fit_test,
-//   bank_strap, can_tab, eye_tab, eye, eye_pupil, drill_template (2D, export SVG)
+//   bank_strap, pd_trigger_mount, fuse_clip, switch_mount, can_tab, eye_tab, eye, eye_pupil, drill_template (2D, export SVG)
 // Printable parts are modelled in print orientation. The assembly places them.
 //
 // Layout: the cutting board is the chassis. The can sits on top; motors,
@@ -614,6 +614,70 @@ module ghost_bearing() {   // 608, same frame as the bushing
     }
 }
 
+
+// ---------------------------------------------------------------- power holders
+// All three bolt through the board with 2x M3 countersunk + nut (board_bolt).
+
+// Snap rail: wall along x at y 0..wall with an inward (-y) lip at z0+gap, 45 deg lead-in on top.
+module snap_wall(len, wall, z0, gap, lip) {
+    translate([-len / 2, 0, 0]) cube([len, wall, z0 + gap + lip + 0.8]);
+    translate([-len / 2, 0, z0 + gap]) rotate([90, 0, 90]) linear_extrude(len)
+        polygon([[0, 0], [-lip, 0], [0, lip]]);
+}
+
+// Tray: walls on the two long sides with lips, ends open, bolt ears at the ends.
+module snap_clip(inner, z0, gap, lip, len, wall) {
+    pl = len + 2 * 10;
+    pw = inner + 2 * wall;
+    difference() {
+        union() {
+            translate([-pl / 2, -pw / 2, 0]) cube([pl, pw, holder_t]);
+            for (s = [-1, 1]) mirror([0, s < 0 ? 1 : 0, 0])
+                translate([0, inner / 2, 0]) snap_wall(len, wall, z0, gap, lip);
+            children();
+        }
+        for (s = [-1, 1]) translate([s * (pl / 2 - 5), 0, 0]) board_bolt(holder_t);
+    }
+}
+
+// PD trigger: PCB rests on 1 mm ledges pd_under above the plate, lips snap over its edges.
+module pd_trigger_mount() {
+    w = pd_trig[1] + 2 * snap_clr;
+    l = pd_trig[0] * 0.6;
+    snap_clip(w, holder_t + pd_under, pd_trig[2] + 0.2, 0.6, l, 1.6)
+        for (s = [-1, 1]) translate([-l / 2, s > 0 ? w / 2 - 1 : -w / 2, 0]) cube([l, 1.01, holder_t + pd_under]);
+}
+
+// Fuse holder body drops between the walls onto the plate, lips hold its top edges.
+module fuse_clip() snap_clip(fuse_holder[1] + 2 * snap_clr, holder_t, fuse_holder[2] + snap_clr, 1, 20, 2);
+
+// Switch panel, in board frame: flange (z 0..holder_t) on the board, wall at x 0..sw_wall
+// hanging down, rocker through it along +x (outward). Printed wall-down.
+sw_wall   = 3;
+sw_w      = switch_d + 12;
+sw_h      = holder_t + switch_d + 10;
+sw_flange = 16;
+sw_hole_z = holder_t + 3 + switch_d / 2;
+module tdrop_z(d, h) linear_extrude(h, center = true) hull() {   // point toward -x: up when printed
+    circle(d = d, $fn = 32);
+    translate([-d / 2 * sqrt(2), 0]) square(0.01, center = true);
+}
+module switch_mount() difference() {
+    union() {
+        translate([-sw_flange, -sw_w / 2, 0]) cube([sw_flange + sw_wall, sw_w, holder_t]);
+        translate([0, -sw_w / 2, 0]) cube([sw_wall, sw_w, sw_h]);
+        for (s = [-1, 1]) translate([0, s * (sw_w / 2 - 1.5) + 1.5, 0]) rotate([90, 0, 0])
+            linear_extrude(3) polygon([[sw_wall, 0], [-sw_flange, 0], [-sw_flange, holder_t], [0, sw_h * 0.7]]);
+    }
+    translate([-1, 0, sw_hole_z]) rotate([0, 90, 0]) cylinder(d = switch_d + 0.2, h = 10, $fn = 96);
+    // wall thinned to switch_panel around the hole, from the inside face
+    translate([sw_wall - switch_panel - 20, 0, sw_hole_z]) rotate([0, 90, 0]) cylinder(d = switch_d + 6, h = 20, $fn = 96);
+    for (s = [-1, 1]) translate([-sw_flange / 2, s * (sw_w / 2 - 7), 0]) {
+        tdrop_z(m3_clear_d, 50);
+        translate([0, 0, holder_t - m3_nut_t - 0.6]) cylinder(d = (m3_nut_af + m3_nut_fit) / cos(30), h = 10, $fn = 6);
+    }
+}
+
 // ---------------------------------------------------------------- assembly
 
 cradle_x = gearbox_face_x - gearbox_l - motor_l / 2;
@@ -641,6 +705,9 @@ module under_parts() {
     hang(lm2596_pos[0], lm2596_pos[1]) lm2596_mount();
     hang(0, cam_y) cam_cradle();
     for (x = [-bank[0] / 2 + 20, bank[0] / 2 - 20]) hang(x, bank_y) bank_strap();
+    hang(pd_trig_pos[0], pd_trig_pos[1]) pd_trigger_mount();
+    hang(fuse_pos[0], fuse_pos[1]) fuse_clip();
+    hang(switch_r * cos(switch_a), switch_r * sin(switch_a), switch_a) translate([-sw_wall, 0, 0]) switch_mount();
 }
 
 module top_parts() {
@@ -727,7 +794,7 @@ module drill_template() {
 
 print_parts = ["motor_bracket", "motor_cradle", "wheel", "tire", "wheel_coupon", "caster_mount", "caster_fork",
                "caster_wheel", "caster_tire", "caster_bushing", "skid", "l298n_mount",
-               "lm2596_mount", "cam_cradle", "cam_fit_test", "bank_strap", "can_tab", "eye_tab", "eye", "eye_pupil", "shaft_fit_test", "gb_fit_test"];
+               "lm2596_mount", "cam_cradle", "cam_fit_test", "bank_strap", "pd_trigger_mount", "fuse_clip", "switch_mount", "can_tab", "eye_tab", "eye", "eye_pupil", "shaft_fit_test", "gb_fit_test"];
 
 
 // ---------------------------------------------------------------- fit tests
@@ -783,6 +850,9 @@ module print_raw(p) {
     else if (p == "cam_cradle") translate([0, 0, cam_bk]) rotate([90, 0, 0]) cam_cradle_body();    // back down
     else if (p == "cam_fit_test") translate([0, 0, cam_bk]) rotate([90, 0, 0]) cam_fit_test();
     else if (p == "bank_strap") translate([0, 0, 7.5]) rotate([0, 90, 0]) bank_strap();
+    else if (p == "pd_trigger_mount") pd_trigger_mount();
+    else if (p == "fuse_clip") fuse_clip();
+    else if (p == "switch_mount") translate([0, 0, sw_wall]) rotate([0, 90, 0]) switch_mount();   // wall down
     else if (p == "can_tab") can_tab();
     else if (p == "eye_tab") can_tab(1);
     else if (p == "eye") eye();                                           // face down

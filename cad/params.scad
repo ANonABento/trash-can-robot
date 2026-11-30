@@ -129,9 +129,22 @@ cam_from_edge = 9;       // lens tip behind the board edge: the board must stay 
 bank         = [104, 70, 29]; // [LISTING] INIU P512 "smallest" 20000mAh (B0FX7T4H7D) — L, W, H
 bank_y       = 45;
 
+// ---------- Power holders ----------
+pd_trig      = [25, 12, 1.6]; // [DEFAULT] USB-C PD trigger board: L, W, PCB thickness (USB-C end overhangs the clip)
+pd_under     = 2;     // room under the PCB for solder joints
+fuse_holder  = [38, 16, 11];  // [DEFAULT] inline blade (ATC) fuse holder body: L, W, H
+switch_d     = 20;    // [LISTING] 20 mm round snap-in rocker (KCD1 style), panel hole
+switch_panel = 2;     // panel thickness at the hole; snap-in rockers grip 1-2 mm
+holder_t     = 5;     // base plate of the clips; M3 nut trap in it
+snap_clr     = 0.3;   // per side, part in its clip
+
 // ---------- Board positions (underside, board center = origin, +y = front) ----------
 l298n_pos    = [0, -35];
 lm2596_pos   = [-75, -70];
+pd_trig_pos  = [80, -15];   // next to the bank's right end, behind the right motor
+fuse_pos     = [80, -40];   // right after the trigger
+switch_a     = -50;         // board-edge angle of the switch: rear right, between the side and rear can tabs
+switch_r     = 168;         // panel outer face this far from center; rocker sticks out under the edge
 
 // ---------- Fasteners / print ----------
 wood_screw_d = 3.8;   // clearance for #6 / 3.5mm screws into the board
