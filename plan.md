@@ -44,3 +44,8 @@
 - Done: docs/print.md has "## Test prints" (shaft_fit_test, gb_fit_test, wheel_coupon with what each checks and its pass condition; coupon links docs/wheel_test.md) and "## Final parts" (all other PARTS, same columns, total count row) under "## Print order". tests/test_repo.py checks the heading order and that every PARTS name is in exactly one table.
 - Left: fit-test pass conditions are worded from the old notes; tighten them once real fits are measured.
 - Surprises: cam_fit_test is a fit test too, but the plan names only three test prints, so it stays in Final parts.
+
+## Task 10 handoff (CI fixes, round 1)
+- Done: CI job `repo` failed only on test_stl_up_to_date — Task 9 changed cad/params.scad and cad/robot.scad without re-rendering. Ran `./cad/render.sh --release` (OpenSCAD 2021.01, same as manifest) to refresh stl/ and stl/manifest.json.
+- Left: nothing for CI. 
+- Surprise: Task 9 also committed cad/trash-can-robot.bundle (1.3 MB, looks accidental); left as-is since this task is CI-only — remove it in a follow-up.
