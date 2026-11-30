@@ -39,3 +39,8 @@
 - Done: `./cad/render.sh --release` renders every PARTS entry to `stl/<part>.stl` (in parallel) and writes `stl/manifest.json` (part -> sha256 of robot.scad + its include/use files, sorted and concatenated, plus OpenSCAD version). All STLs committed. tests/test_repo.py: STLs only under stl/, stl/ == PARTS == manifest keys, hash check fails with "STLs out of date: run ./cad/render.sh --release", every relative link in README.md and docs/*.md exists. docs/print.md steps + table rows and README "Getting the STLs" link to the STLs. CI: .github/workflows/tests.yml runs test_repo.py + test_docs.py.
 - Left: STLs were rendered with OpenSCAD 2021.01 (CGAL); rerun `--release` with your newer OpenSCAD if you want manifold output (hash stays the same, only the version field changes).
 - Surprises: no CI existed before. `--backend=manifold` is not in 2021.01, so render.sh now only adds it when the binary supports it.
+
+### Task 8 handoff (split print table)
+- Done: docs/print.md has "## Test prints" (shaft_fit_test, gb_fit_test, wheel_coupon with what each checks and its pass condition; coupon links docs/wheel_test.md) and "## Final parts" (all other PARTS, same columns, total count row) under "## Print order". tests/test_repo.py checks the heading order and that every PARTS name is in exactly one table.
+- Left: fit-test pass conditions are worded from the old notes; tighten them once real fits are measured.
+- Surprises: cam_fit_test is a fit test too, but the plan names only three test prints, so it stays in Final parts.

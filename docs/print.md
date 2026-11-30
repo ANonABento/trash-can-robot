@@ -12,16 +12,25 @@
 
 Parts come from `cad/render.sh` (`PARTS`); ready-made STLs are committed in `stl/` (linked above), already in print orientation; `./cad/render.sh --release` rebuilds them after a `cad/params.scad` change. Defaults: PETG, 0.2 mm layers, 0.4 mm nozzle. Print the fit tests first and adjust `cad/params.scad` before printing full parts.
 
+## Test prints
+
+Print these first, at the settings of the part they stand in for.
+
+| Part | Checks | Pass condition |
+|---|---|---|
+| <a id="shaft_fit_test"></a>[shaft_fit_test](../stl/shaft_fit_test.stl) | Wheel hub bore and set screw on the real motor D-shaft | Slides on by hand with no wobble, and the set screw locks it |
+| <a id="gb_fit_test"></a>[gb_fit_test](../stl/gb_fit_test.stl) | Gearbox bolt circle and boss | Boss drops in and all bolts go in without forcing |
+| <a id="wheel_coupon"></a>[wheel_coupon](../stl/wheel_coupon.stl) | Hub + one spoke + rim segment under a hanging weight, see [docs/wheel_test.md](wheel_test.md) | Holds the test load in [docs/wheel_test.md](wheel_test.md) without cracking |
+
+## Final parts
+
 | Part | Count | Orientation | Infill | Walls | Notes |
 |---|---|---|---|---|---|
-| <a id="shaft_fit_test"></a>[shaft_fit_test](../stl/shaft_fit_test.stl) | 1 | As exported, flat on bed | 20% | 4 | Check wheel hub on the real D-shaft |
-| <a id="gb_fit_test"></a>[gb_fit_test](../stl/gb_fit_test.stl) | 1 | As exported, flat on bed | 20% | 3 | Check gearbox bolt circle and boss |
 | <a id="cam_fit_test"></a>[cam_fit_test](../stl/cam_fit_test.stl) | 1 | On its back (as exported) | 20% | 3 | Check ESP32/camera fit before the cradle |
 | <a id="motor_bracket"></a>[motor_bracket](../stl/motor_bracket.stl) | 2 | Flange on bed | 40% | 4 | Load-bearing |
 | <a id="motor_cradle"></a>[motor_cradle](../stl/motor_cradle.stl) | 2 | Flat side on bed | 30% | 3 | |
 | <a id="wheel"></a>[wheel](../stl/wheel.stl) | 2 | Hub face on bed | 40% | 5 | Hub wall ≥3 mm; M3 nut trap + set screw on the flat |
 | <a id="tire"></a>[tire](../stl/tire.stl) | 2 | Flat face down (as exported) | 15% | 3 | TPU 95A; stretch on, inside notch over the seat bead |
-| <a id="wheel_coupon"></a>[wheel_coupon](../stl/wheel_coupon.stl) | 1 | Hub face on bed (as exported) | 40% | 5 | Same settings as the wheel; hanging-weight test, see docs/wheel_test.md |
 | <a id="caster_mount"></a>[caster_mount](../stl/caster_mount.stl) | 1 | Flange on bed | 40% | 4 | |
 | <a id="caster_fork"></a>[caster_fork](../stl/caster_fork.stl) | 1 | As exported | 40% | 4 | |
 | <a id="caster_wheel"></a>[caster_wheel](../stl/caster_wheel.stl) | 1 | Side on bed | 30% | 3 | |
@@ -35,5 +44,6 @@ Parts come from `cad/render.sh` (`PARTS`); ready-made STLs are committed in `stl
 | <a id="eye_tab"></a>[eye_tab](../stl/eye_tab.stl) | 2 | Flat on bed | 40% | 4 | Front tabs with eye stalk |
 | <a id="eye"></a>[eye](../stl/eye.stl) | 2 | Face down | 15% | 2 | White |
 | <a id="eye_pupil"></a>[eye_pupil](../stl/eye_pupil.stl) | 2 | Disc down | 100% | 2 | Black; press washer on |
+| **Total** | **30** | | | | |
 
 No supports are needed in the exported orientations.

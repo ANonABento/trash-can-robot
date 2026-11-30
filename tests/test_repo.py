@@ -72,3 +72,20 @@ def test_print_order_lists_every_part():
     order = doc.split("## Print order", 1)[1].split("\n|", 1)[0]
     assert [p for p in parts() if f"[`{p}`](../stl/{p}.stl)" not in order] == []
     assert doc.index("## Print order") < doc.index("\n|")
+
+
+def section(doc, title):
+    return doc.split(f"## {title}\n", 1)[1].split("\n## ", 1)[0]
+
+
+def table_parts(text):
+    return re.findall(r"^\|[^|]*\[(\w+)\]\(\.\./stl/\1\.stl\)", text, re.M)
+
+
+def test_print_tables_split_parts():
+    doc = (ROOT / "docs/print.md").read_text()
+    assert re.findall(r"^## (.+)$", doc, re.M) == ["Print order", "Test prints", "Final parts"]
+    tests, final = table_parts(section(doc, "Test prints")), table_parts(section(doc, "Final parts"))
+    assert sorted(tests + final) == sorted(parts())
+    assert sorted(tests) == ["gb_fit_test", "shaft_fit_test", "wheel_coupon"]
+    assert "(wheel_test.md)" in section(doc, "Test prints")
