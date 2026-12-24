@@ -40,7 +40,7 @@ Fasteners:
 
 ## 3. Caster
 
-Shown exploded. Trap the M8 head in `caster_mount`, screw the mount to the board, then stack the 608 bearing (or the printed `caster_bushing`) and `caster_fork` on the pivot and lock it with the nylock nut. Stretch `caster_tire` onto `caster_wheel` and run the M4 axle through the fork legs and the wheel.
+Shown exploded. Trap the M8 head in `caster_mount`, screw the mount to the board, then stack the 608 bearing (or the printed `caster_bushing`) and `caster_fork` on the pivot, add the M8 washer from below, and lock it with the nylock nut, snug enough that the fork still swivels. See `img/caster_exploded.png`. Stretch `caster_tire` onto `caster_wheel` and run the M4 axle through the fork legs and the wheel.
 
 Parts:
 
@@ -52,7 +52,9 @@ Parts:
 
 Fasteners:
 
-- M8 bolt + M8 nylock nut (pivot, head trapped in `caster_mount`)
+- M8x35 **hex-head** bolt (pivot, head trapped in `caster_mount`; drop it in before the mount goes on the board)
+- M8 washer, 16 mm OD (fits up inside the fork's 17 mm hole and presses on the bearing's inner ring)
+- M8 nylock nut
 - M4x40 bolt + M4 nylock nut (wheel axle)
 - #6 / 3.5 mm screw (or M3 bolt + nut), 2 for `caster_mount`
 
@@ -120,22 +122,22 @@ Parts:
 Fasteners:
 
 - M3x16 countersunk + M3 nut x2 (cradle to board)
-- M2.5 self-tapping x2, length `cam_screw_len` (board into cradle)
+- M2.5x10 self-tapping x2 (board into cradle)
 
 ![Camera cradle](img/install_camera.png)
 
 ## 8. Can tabs and can
 
-Bolt the four `can_tab`s through the board, then drop the can in between them.
+All eight tabs are the same `can_tab`, bolted into the M4 holes already drilled from the template. **Front and rear:** wall against the can, the short toe under the can, the slot outward. **Left and right:** turn the tab around, so the long plate with the slot goes in under the can and the wall stands outside it. Either way the can sits on 8 mm of plastic at every tab, so it stays level. Bolt them all loosely (head and washer down in the slot's channel, nut under the board), stand the can on them, slide each tab in against the can, then tighten. The side bolts end up under the can's edge: mark the side tabs' positions, lift the can off, and tighten them.
 
 Parts:
 
-- `can_tab` x4
+- `can_tab` x8 (front/rear pairs one way round, side pairs turned around)
 - the trash can
 
 Fasteners:
 
-- M4 bolt + M4 nut, 1 per tab x4
+- M4x16 button or pan head + M4 nut + 2 washers, 1 per tab x8 (the head must sit below the plate top; no countersunk or socket heads)
 
 ![Can tabs and can](img/install_can.png)
 

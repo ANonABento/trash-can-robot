@@ -452,18 +452,26 @@ module bank_strap() {
     }
 }
 
-// Slotted tab: wall faces the can at local x=0, +x points away from it. One
-// slot on the centerline runs under a gap in the wall, so the bolt sits close
-// to the can (the tabs stay on the board) and a hex key reaches it from above.
-// Loosen, slide against the can, tighten.
-tab_t      = 5;                                  // base plate
-slot_x0    = 3;
-slot_len   = tab_slide + tab_bolt_d;
-tab_len    = slot_x0 + slot_len + 5;
-tab_bolt_x = slot_x0 + tab_bolt_d / 2 + tab_slide / 2;  // bolt, tab at mid-slide
+// One slotted tab for all eight, built around M4 holes already drilled in the
+// board. Wall at local x 0..tab_wall_t; face A (x=0) has a short toe, face B
+// (x=tab_wall_t) has the plate with one long slot that starts under a gap in
+// the wall. Front/rear: face A against the can, toe under it, slot outside.
+// Sides: flipped 180, face B against the can, plate and slot under it, toe
+// outside. Either way the can sits on 8 mm of plastic at every tab. The M4
+// head and washer sit in a channel below the plate top.
+tab_t      = 8;                                  // base plate; the can sits on it
+tab_chan_d = 4.5;                                // head channel depth: M4 button/pan head + washer
+tab_chan_w = 10.5;                               // M4 washer (9mm) + room
+tab_toe    = 8;                                  // face-A toe: under the can front/rear, outside it on the sides
+tab_toe_w  = 20;
 tab_wall_t = strap_w > 0 ? 13 : 6;
 pillar_w   = (tab_w - tab_gap) / 2;
 pillar_mid = tab_gap / 2 + pillar_w / 2;
+// bolt centre, measured from face B, at the measured can size
+side_s = (can_w / 2 + can_clear) - tab_hole_side_x;                   // under the can
+end_s  = tab_hole_end_y - (can_dp / 2 + can_clear) - tab_wall_t;      // outside the wall
+tab_s  = [min(side_s, end_s) - tab_travel_in, max(side_s, end_s) + tab_travel_in];   // slot range from face B
+tab_slot_x = [tab_wall_t + tab_s[0], tab_wall_t + tab_s[1]];                                    // ...in local x
 
 // Googly eye: a housing with a stem hole in its face, and a pupil whose stem
 // goes through it and gets a washer pressed on behind. Housing frame: z=0 is the
@@ -510,25 +518,26 @@ module eye_pupil() {
     }
 }
 
-// eye: 0 = none, +1/-1 = eye stalk on the +y/-y pillar
+// eye: 0 = none, +1/-1 = eye stalk on the +y/-y side
 module can_tab(eye = 0) {
+    tip = tab_slot_x[1] + 7;
     difference() {
         union() {
-            linear_extrude(tab_t) hull() {
-                translate([0, -tab_w / 2]) square([1, tab_w]);
-                for (s = [-1, 1]) translate([tab_len - 8, s * (tab_w / 2 - 8)]) circle(r = 8);
+            linear_extrude(tab_t) {
+                hull() {
+                    translate([0, -tab_w / 2]) square([tab_wall_t, tab_w]);
+                    translate([tip - 7, 0]) circle(r = 7);
+                }
+                hull() for (y = [-1, 1]) translate([-tab_toe + 4, y * (tab_toe_w / 2 - 4)]) circle(r = 4);
+                translate([-tab_toe + 4, -tab_toe_w / 2]) square([tab_toe, tab_toe_w]);
             }
-            for (s = [-1, 1]) mirror([0, s < 0 ? 1 : 0, 0]) {
+            for (s = [-1, 1]) mirror([0, s < 0 ? 1 : 0, 0])
                 translate([0, tab_gap / 2, 0]) cube([tab_wall_t, pillar_w, tab_wall_h]);
-                // gusset on the outer edge, clear of the washer
-                translate([0, tab_w / 2, 0]) rotate([90, 0, 0]) linear_extrude(4)
-                    polygon([[tab_wall_t, 0], [tab_len - 10, 0], [tab_len - 10, tab_t], [tab_wall_t, tab_wall_h * 0.8]]);
-            }
             if (eye != 0) mirror([0, eye < 0 ? 1 : 0, 0])
                 translate([stalk_x0, tab_gap / 2, tab_wall_h - 1]) cube([stalk_t, pillar_w, stalk_top - tab_wall_h + 1]);
         }
-        hull() for (x = [slot_x0 + tab_bolt_d / 2, slot_x0 + slot_len - tab_bolt_d / 2])
-            translate([x, 0, -1]) cylinder(d = tab_bolt_d, h = tab_t + 2);
+        hull() for (x = tab_slot_x) translate([x, 0, -1]) cylinder(d = tab_bolt_d, h = tab_t + 2);
+        hull() for (x = tab_slot_x) translate([x, 0, tab_t - tab_chan_d]) cylinder(d = tab_chan_w, h = tab_chan_d + 1);
         if (strap_w > 0)   // tunnel along y, behind the can-facing skin
             translate([5, -tab_w, (tab_wall_h - strap_w) / 2 + 4]) cube([3.5, 2 * tab_w, strap_w]);
         if (eye != 0) mirror([0, eye < 0 ? 1 : 0, 0])
@@ -536,6 +545,8 @@ module can_tab(eye = 0) {
                 cylinder(d = m3_clear_d, h = 30);
     }
 }
+echo(str("can_tab: M4x", [for (l = [12, 16, 20, 25]) if (l >= tab_t - tab_chan_d + board_t + 3.2 + 0.8 + 1) l][0],
+    " button/pan head + washer in the channel, nut + washer under the board"));
 
 // Eye, pupil and washer where they sit on a tab (same frame), pupil sagged down.
 module tab_eye(eye) {
@@ -549,28 +560,34 @@ module tab_eye(eye) {
     }
 }
 
-// [x, y, angle, eye] for each tab on the board top; angle points away from the can.
+// [x, y, angle, eye] for each tab on the board top: the tab's local origin (face A)
+// and the direction of its local +x. Front/rear point away from the can; the
+// side tabs are flipped, pointing at it, with face B on the can.
 // Eyes lean toward the centerline: the front-right tab's local +y is world -x.
-tab_list = can_shape == "round"
-    ? [for (a = [45:90:315]) let (r = can_base_d / 2 + can_clear)
-        [r * cos(a), r * sin(a), a, !eyes ? 0 : a == 45 ? 1 : a == 135 ? -1 : 0]]
-    : let (x = can_w / 2 + can_clear, y = can_dp / 2 + can_clear)
+// (rect can only: the round layout has no drilled holes to match)
+tab_list = let (x = can_w / 2 + can_clear + tab_wall_t, y = can_dp / 2 + can_clear)
       concat(
-        [for (ty = side_tab_y, s = [-1, 1]) [s * x, ty, s > 0 ? 0 : 180, 0]],
+        [for (ty = side_tab_y, s = [-1, 1]) [s * x, ty, s > 0 ? 180 : 0, 0]],
         [for (s = [-1, 1]) [s * front_tab_x, y, 90, eyes ? s : 0]],
         [for (s = [-1, 1]) [s * rear_tab_x, -y, 270, 0]]);
 
 function rot2(v, a) = [v[0] * cos(a) - v[1] * sin(a), v[0] * sin(a) + v[1] * cos(a)];
-// bolt positions with the tab slid to x_along its slot (mid-slide by default)
-function tab_bolts_at(xa = tab_bolt_x) = [for (t = tab_list) [t[0], t[1]] + rot2([xa, 0], t[2])];
-tab_bolts = tab_bolts_at();
-
+// the drilled holes: fixed, the tabs slide over them
+tab_bolts = concat([for (ty = side_tab_y, s = [-1, 1]) [s * tab_hole_side_x, ty]],
+                   [for (s = [-1, 1]) [s * front_tab_x, tab_hole_end_y]],
+                   [for (s = [-1, 1]) [s * rear_tab_x, -tab_hole_end_y]]);
+// farthest corner of each placed tab from the board centre (slot tip, toe corners, wall corners)
+function tab_far(t) = max([for (p = [[tab_slot_x[1] + 7, 0], [tab_slot_x[1], 7], [tab_slot_x[1], -7],
+                                     [-tab_toe, tab_toe_w / 2 - 4], [-tab_toe, -tab_toe_w / 2 + 4],
+                                     [tab_wall_t, tab_w / 2], [tab_wall_t, -tab_w / 2], [0, tab_w / 2], [0, -tab_w / 2]])
+                             norm([t[0], t[1]] + rot2(p, t[2]))]);
+max_tip_r = max([for (t = tab_list) tab_far(t)]);
 max_bolt_r = max([for (b = tab_bolts) norm(b)]);
-echo(str("can tabs: ", len(tab_list), " tabs / M4 bolts, fit ", can_shape == "round"
-    ? str("diameter ", can_base_d - tab_slide, "-", can_base_d + tab_slide)
-    : str(can_w - tab_slide, "-", can_w + tab_slide, " x ", can_dp - tab_slide, "-", can_dp + tab_slide),
-    " mm; outermost bolt ", round(max_bolt_r), " of ", board_r, " mm radius"));
-if (max_bolt_r > board_r - 10) echo("WARNING: can tab bolts too close to the board edge — move the tabs toward center");
+echo(str("can tabs: 8 x can_tab on the drilled M4 holes, sides flipped; slot ", tab_s[0], " to ", tab_s[1],
+    " mm from the wall; can at least ", can_w - 2 * tab_travel_in, " x ", can_dp - 2 * tab_travel_in,
+    " mm; tabs reach ", round(max_tip_r), " of ", board_r, " mm radius"));
+if (max_tip_r > board_r + 1) echo("WARNING: a can tab hangs off the board edge at the measured can size");
+if (tab_slot_x[0] - tab_bolt_d / 2 < 0) echo("WARNING: the slot runs out past face A");
 
 eye_gap = 2 * (front_tab_x - eye_cy - eye_r);
 if (eyes) echo(str("eyes: ", eye_d, " mm, ", round(eye_z + board_t), " mm up; pupil wobbles ", eye_travel,
@@ -590,9 +607,8 @@ if (caster_mount_h < 8) echo("WARNING: caster too tall for ride height — shrin
 // Handle hole: distance from a point to the slot's edge (negative = inside it).
 handle_half = handle_w / 2 - handle_h / 2;   // round-end centers at +-this
 function handle_dist(p) = norm([max(abs(p[0]) - handle_half, 0), p[1] - handle_cy]) - handle_h / 2;
-slide_ends = [slot_x0 + tab_bolt_d / 2, slot_x0 + slot_len - tab_bolt_d / 2];
 handle_hits = concat(
-    [for (xa = slide_ends, b = tab_bolts_at(xa)) if (handle_dist(b) < 4.5 + 1) "a can tab bolt"],
+    [for (b = tab_bolts) if (handle_dist(b) < 4.5 + 1) "a can tab bolt"],
     [for (c = [[-32, caster_y - 17], [32, caster_y - 17], [0, caster_y - 17]])
         if (handle_dist(c) < handle_keepout) "the caster mount"]);
 handle_near_y = handle_cy + handle_h / 2;   // slot edge nearest the board center
@@ -745,7 +761,7 @@ module ghost_can() {
         if (can_shape == "round") circle(d = can_base_d - o, $fn = 96);
         else offset(r = can_corner_r) square([can_w - 2 * can_corner_r - o, can_dp - 2 * can_corner_r - o], center = true);
     }
-    translate([0, 0, ride_h + board_t]) difference() {
+    translate([0, 0, ride_h + board_t + tab_t]) difference() {   // rests on the tab plates
         linear_extrude(can_h, scale = taper) footprint();
         translate([0, 0, 3]) linear_extrude(can_h, scale = taper) footprint(6);
     }

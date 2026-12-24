@@ -44,8 +44,8 @@ Print these first, at the settings of the part they stand in for.
 | <a id="pd_trigger_mount"></a>[pd_trigger_mount](../stl/pd_trigger_mount.stl) | 1 | Plate on bed | 30% | 3 | PD trigger snaps in; 2x M3 to the board |
 | <a id="fuse_clip"></a>[fuse_clip](../stl/fuse_clip.stl) | 1 | Plate on bed | 30% | 3 | Fuse holder snaps in; 2x M3 to the board |
 | <a id="switch_mount"></a>[switch_mount](../stl/switch_mount.stl) | 1 | Wall down (as exported) | 30% | 3 | Rocker switch through the wall; 2x M3 to the board |
-| <a id="can_tab"></a>[can_tab](../stl/can_tab.stl) | 4 | Flat on bed | 40% | 4 | Tabs without an eye stalk |
-| **Total** | **27** | | | | |
+| <a id="can_tab"></a>[can_tab](../stl/can_tab.stl) | 8 | Flat on bed | 40% | 4 | Same part all round; the side pairs go on turned around. Reprint if yours are from before Dec 11 (these fit the measured 30 x 23 cm can on the holes already drilled) |
+| **Total** | **31** | | | | |
 
 ## Shelved (eyes = false)
 

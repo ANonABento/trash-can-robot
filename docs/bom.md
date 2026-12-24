@@ -34,11 +34,11 @@ Printed parts are in [print.md](print.md), wiring in [wiring.md](wiring.md).
 | M3x16 countersunk + M3 nut | `cam_cradle` `board_bolt` | 2 |
 | M3x6 pan | PCB to standoffs: L298N 4, LM2596 2 | 6 |
 | M3x6 grub screw + M3 nut | Wheel hub set screw onto the D flat, 1 per wheel x2 | 2 |
-| M2.5 self-tapping (length `cam_screw_len`, see the cam_cradle echo) | ESP32 into `cam_cradle` | 2 |
+| M2.5x10 self-tapping | ESP32 into `cam_cradle` | 2 |
 | #6 / 3.5 mm screw (or M3 bolt + nut through the board) | `screw_hole`: caster_mount 2, skid 2x2, l298n_mount 2, lm2596_mount 2, bank_strap 2x2 | 14 |
-| M4 bolt + M4 nut | `can_tab`, 1 per tab x4 | 4 |
+| M4x16 button/pan head + M4 nut + 2 washers | `can_tab`, 1 per tab x8 (head in the plate's channel, 3.5 mm floor + 7 mm board + nut) | 8 |
 | M4x40 bolt + M4 nylock nut | Caster wheel axle through the fork legs | 1 |
-| M8 bolt + M8 nylock nut | Caster pivot, head trapped in `caster_mount` | 1 |
+| M8x35 hex-head bolt + M8 washer (16 mm OD) + M8 nylock nut | Caster pivot, head trapped in `caster_mount`; washer goes up inside the fork onto the bearing's inner ring | 1 |
 
 ## Totals
 
@@ -46,7 +46,7 @@ Printed parts are in [print.md](print.md), wiring in [wiring.md](wiring.md).
 |---|---|---|
 | M2.5 | 2 | 0 |
 | M3 | 40 (12x M3x8, 18x M3x12, 2x M3x16, 6x M3x6, 2x grub) | 20 |
-| M4 | 5 | 5 |
+| M4 | 9 | 9 |
 | M8 | 1 | 1 |
 | #6 / 3.5 mm wood screw | 14 | 0 |
 | 608 bearing | 1 | |

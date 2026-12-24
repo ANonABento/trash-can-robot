@@ -16,25 +16,32 @@ handle_keepout = 8;   // nothing bolts to the board within this of the slot
 
 // ---------- Trash can (sits on top) ----------
 can_shape    = "rect"; // "rect" (square-ish) or "round"
-can_w        = 240;   // [DEFAULT] rect: base width, left-right
-can_dp       = 240;   // [DEFAULT] rect: base depth, front-back
+can_w        = 300;   // [MEASURED ~30cm] rect: base width, left-right
+can_dp       = 230;   // [MEASURED ~23cm] rect: base depth, front-back
 can_corner_r = 25;    // [DEFAULT] rect: corner rounding (preview only)
 can_base_d   = 280;   // [DEFAULT] round: base diameter
 can_h        = 400;   // [DEFAULT] preview only
 can_clear    = 1.5;   // gap between can and tab wall at mid-slide
 
 // ---------- Can tabs: 2 per side, one slot each, M4 bolt + nut through the board ----------
-// A single bolt lets a tab pivot; the wall pressed flat against the can is what
-// stops it. If one still twists, add a toothed washer under it.
-tab_slide    = 40;    // slot travel. Each tab adjusts +-tab_slide/2
-tab_w        = 36;    // wall width, split in two around the bolt
-tab_gap      = 12;    // gap in the middle of the wall: hex key and washer reach the bolt through it
+// Wall outside the can, plate reaching in under the can's edge (a 30cm can leaves
+// no board outside it for the bolts). The bolt head sits in a channel in the plate,
+// so the can rests on the plate, not the head. A single bolt lets a tab pivot; the
+// wall pressed flat against the can is what stops it. If one still twists, add a
+// toothed washer under it.
+tab_travel_in  = 6;   // per side: the can may be this much smaller than can_w/can_dp (bigger is limited by the board edge)
+// M4 holes already drilled in the board (Dec 2 template). The tabs are built
+// around these, so don't move them: change the tabs instead.
+tab_hole_side_x = 146.75;  // left/right pairs at +-this x, side_tab_y
+tab_hole_end_y  = 146.75;  // front pair at +-front_tab_x, rear pair at +-rear_tab_x
+tab_w        = 36;    // wall width
+tab_gap      = 12;    // eye stalk sits beside the centerline by half this
 tab_wall_h   = 40;    // wall height; taller = more tip resistance
 tab_bolt_d   = 4.5;   // M4 clearance
-strap_w      = 26;    // belt tunnel for a 25mm velcro strap around the can, 0 = none
+strap_w      = 0;     // belt tunnel for a 25mm velcro strap around the can, 0 = none
 // rect can: where each pair sits along its side (the rear pair is set by the handle)
 side_tab_y   = [-15, -60]; // left/right pairs, behind the motor mounts (y 5-75)
-front_tab_x  = 60;    // front pair, this far either side of center; carries the eyes
+front_tab_x  = 72;    // front pair, this far either side of center; carries the eyes
 
 // ---------- Googly eyes, on stalks off the front tabs ----------
 // Housing prints face-down in white, pupil + washer in black. The pupil's stem
@@ -140,7 +147,7 @@ snap_clr     = 0.3;   // per side, part in its clip
 
 // ---------- Board positions (underside, board center = origin, +y = front) ----------
 l298n_pos    = [0, -35];
-lm2596_pos   = [-75, -70];
+lm2596_pos   = [-75, -70];  // holes already drilled
 pd_trig_pos  = [80, -15];   // next to the bank's right end, behind the right motor
 fuse_pos     = [80, -40];   // right after the trigger
 switch_a     = -50;         // board-edge angle of the switch: rear right, between the side and rear can tabs

@@ -19,8 +19,8 @@ All 3 must reach z = 0 within 0.5 mm.
 
 | wheel | part | lowest z (mm) | ok |
 |---|---|---|---|
-| left drive | tire_l | 0.00 | yes |
-| right drive | tire_r | 0.00 | yes |
+| left drive | tire_l | -0.00 | yes |
+| right drive | tire_r | -0.00 | yes |
 | caster | caster_tire | 0.40 | yes |
 
 ## Views
